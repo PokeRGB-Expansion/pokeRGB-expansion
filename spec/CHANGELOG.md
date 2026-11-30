@@ -1,5 +1,11 @@
 # Specification changelog
 
+## Game release 0.6.0
+
+- Both presets protect existing adventures at SAVE, Bill’s PC, the Cable Club and the Hall of Fame. RELEASE supports STATS, and in-game trades name the individual at the final confirmation. [Saving and trading](docs/16-game-changes.md#saving-releasing-and-trading)
+- Register the carried Town Map to SELECT. Directional browsing starts at the displayed location. DONE closes OPTION before or during a game. [Town Map and controls](docs/13-playthrough-intake.md#pn-002)
+- FIGHT shows remaining PP for temporary moves. Ether and PP Up give their prompt and PP separate lines. TM discard confirmation keeps the move name and defaults to NO. Pokémon prize offers show the level awarded. [Player guide](docs/16-game-changes.md)
+
 ## Game release 0.5.0
 
 - Both presets show one selected move and its PP in STATS. Roar and Whirlwind now describe the wild opponent leaving. Core’s Move Deleter lets you inspect known moves before confirming a deletion. [Move INFO](docs/15-battle-information.md)

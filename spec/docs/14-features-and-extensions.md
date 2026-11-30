@@ -38,7 +38,7 @@ A preset chooses the game’s defaults at build time. Authors can edit shared da
 
 For a new proposal, record what a player can do, what the opponent can do, and the result in each preset. **Minimal** preserves the outcome of the same gameplay choices from the same state with the same random inputs. Keep the original generator, roll triggers, and interpretation of each roll. Text and animation timing may differ during play. Correcting information a player sees can qualify even if it influences their next choice.
 
-**Core** accepts evidenced repairs and selected improvements that keep the character of Gen 1. **Extended** is the planned set of additional systems for authors. Minimal also includes eligible action shortcuts such as contextual HMs and a registered Bicycle or fishing rod. For a disputed shortcut, compare what the player can do, when, at what cost, and how the opponent can respond. [Minimal examples](../research/minimal-action-review.md)
+**Core** accepts evidenced repairs and selected improvements that keep the character of Gen 1. **Extended** is the planned set of additional systems for authors. Minimal also includes eligible action shortcuts such as contextual HMs and a registered Town Map, Bicycle or fishing rod. For a disputed shortcut, compare what the player can do, when, at what cost, and how the opponent can respond. [Minimal examples](../research/minimal-action-review.md)
 
 ## Core
 
@@ -74,7 +74,7 @@ Rows marked **Included** describe the reference games. Rows marked **Planned** d
 | Unambiguous typo corrections | Minimal and Core | Included | Preserve meaning and voice; check line layout and shared uses; Oak's rating is [PN-005](13-playthrough-intake.md#pn-005) |
 | Thunder/Soul stat mapping | Core | Included | Thunder→Speed and Soul→Defense; original descriptions, bonus amount, rounding, cap, other badges, link exclusion, and stacking retained; [D25](01-decisions.md) |
 | EXP. ALL toss and sale protection | Minimal and Core | Included | Protect the one-time reward with the existing important-item messages. Keep acquisition and item PC storage. RGB-017 specifies the Core award correction. [PN-001](13-playthrough-intake.md#pn-001) |
-| SELECT item registration | Minimal and Core | Included | Register one Bicycle or fishing rod. Keep the normal riding, shore, bite and encounter rules. [PN-002](13-playthrough-intake.md#pn-002) |
+| SELECT item registration | Minimal and Core | Included | Register the carried Town Map, Bicycle or one fishing rod. Keep the normal riding, shore, bite and encounter rules. [PN-002](13-playthrough-intake.md#pn-002) |
 | Box browsing and return context | Minimal and Core | Included | Browse and view STATS with a full party; return to the list after STATS/action cancellation; preserve cursor/scroll; reject only an actual withdrawal when the party is full; [PN-003](13-playthrough-intake.md#pn-003) |
 | STATS navigation | Minimal and Core | Included | Up/down changes Pokémon, left/right changes page, B restores browsing context; support later developer pages; [PN-006](13-playthrough-intake.md#pn-006) |
 | Safer release confirmation | Minimal and Core | Included | Show nickname/species, default to No, remove only after explicit Yes; [PN-007](13-playthrough-intake.md#pn-007) |
@@ -104,7 +104,7 @@ Rows marked **Included** describe the reference games. Rows marked **Planned** d
 | Static move INFO | Minimal and Core | Included | Inspect the selected player move on demand. Developer type indicators remain independent. [Controls](15-battle-information.md) |
 | Caught marker and battle EXP bar | Minimal and Core | Both on | Author switches are independent. The marker uses the Pokédex owned record and the meter reads the active party slot. [Display and visibility rules](../research/battle-hud-displays.md) |
 | TOSS quantity, party reordering and Pokédex A–Z | Minimal and Core | Included | TOSS shows the chosen count in the Bag and item PC. SELECT reorders the field party or toggles a seen-only alphabetical Pokédex. [Cartridge checks](../../tests/field_menu_features.py) |
-| OPTIONS in dark caves and Town Map input | Minimal and Core | Included | Read OPTIONS in unlit Rock Tunnel. Darkness returns on exit. The first directional press at Route 1 and the Power Plant advances the map. [Field checks](../../tests/field_sweep.py) |
+| OPTIONS in dark caves and Town Map input | Minimal and Core | Included | Read OPTIONS in unlit Rock Tunnel. Darkness returns on exit. The Town Map cursor starts at the displayed location. An interior can share the outdoor name or pin. [Field checks](../../tests/field_sweep.py) |
 | HP bar | Minimal and Core | Included | Even with high max HP, losing one HP leaves a visible gap. [Battle, party and STATS checks](../../tests/hp_and_level_one.py) |
 | Supply INFO and move properties | Minimal and Core | Included | Read a supported supply’s effect before using or buying it. Move INFO identifies priority and high critical-hit rates. [Controls](15-battle-information.md) |
 | Level-one EXP and Bicycle gate checks | Core | Included | Repair initial EXP when the growth curve would wrap. A player holding Left still needs a Bicycle at either gate. Minimal keeps the stock outcomes. [Original cases](../research/v020-feature-sweep.md) |

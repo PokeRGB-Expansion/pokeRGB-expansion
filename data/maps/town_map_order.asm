@@ -47,3 +47,4 @@ TownMapOrder:
 	db INDIGO_PLATEAU
 	db POWER_PLANT
 TownMapOrderEnd:
+	db -1

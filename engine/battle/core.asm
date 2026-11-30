@@ -3168,22 +3168,12 @@ DrawFightMoveHover:
 	ld a, [hl]
 	and PP_MASK
 	ld [wBattleMenuCurrentPP], a
-; print TYPE/<type> and <curPP>/<maxPP>
 	hlcoord 1, 9
 	ld de, TypeText
 	call PlaceString
-	hlcoord 7, 11
-	ld [hl], '/'
 	hlcoord 5, 9
 	ld [hl], '/'
-	hlcoord 5, 11
-	ld de, wBattleMenuCurrentPP
-	lb bc, 1, 2
-	call PrintNumber
-	hlcoord 8, 11
-	ld de, wMaxPP
-	lb bc, 1, 2
-	call PrintNumber
+	farcall DrawFightHoverPP
 	farjp PrintFightMoveCursorType
 .moveDisabled
 	ret

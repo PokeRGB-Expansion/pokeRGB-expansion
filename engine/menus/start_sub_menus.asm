@@ -354,8 +354,13 @@ StartMenu_Item::
 	farcall IsCurrentFieldItemRegistrable
 	jr nc, .otherItem
 	farcall ShowRegisteredItemActions
-	jp c, .useItem_closeMenu
-	jp ItemMenuLoop
+	jp nc, ItemMenuLoop
+	ld a, [wCurItem]
+	cp TOWN_MAP
+	jp nz, .useItem_closeMenu ; riding and fishing take place in the field
+	xor a
+	ld [wPseudoItemID], a
+	jr .useAndReturnToBag
 .otherItem
 IF DEF(_POKERGB_CORE)
 	ld a, [wCurItem]
@@ -412,6 +417,7 @@ ENDC
 	ld de, 1
 	call IsInArray
 	jr c, .useItem_partyMenu
+.useAndReturnToBag
 	call UseItem
 	jp ItemMenuLoop
 .useItem_closeMenu

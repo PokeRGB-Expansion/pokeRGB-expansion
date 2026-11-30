@@ -337,6 +337,13 @@ StartNewGame:
 	res BIT_DEBUG_MODE, [hl]
 	; fallthrough
 StartNewGameDebug:
+	; Track the choice even if both adventures draw the same two-byte trainer ID.
+	ld a, [wSaveFileStatus]
+	cp 2 ; a valid save was available
+	jr nz, .start
+	ld a, SAVE_FILE_PREVIOUS_ADVENTURE
+	ld [wSaveFileStatus], a
+.start
 	ld hl, wStatusFlags6
 	res BIT_ALWAYS_ON_BIKE, [hl]
 	call OakSpeech
@@ -462,10 +469,10 @@ SaveScreenInfoText:
 
 IF DEF(_POKERGB_CORE)
 	DEF OPTION_BOX_HEIGHT EQU 2
-	DEF OPTION_CANCEL_Y EQU 17
+	DEF OPTION_DONE_Y EQU 17
 ELSE
 	DEF OPTION_BOX_HEIGHT EQU 3
-	DEF OPTION_CANCEL_Y EQU 16
+	DEF OPTION_DONE_Y EQU 16
 ENDC
 
 DEF OPTION_STRIDE EQU OPTION_BOX_HEIGHT + 2
@@ -511,8 +518,8 @@ IF DEF(_POKERGB_CORE)
 	pop af
 	ldh [hUILayoutFlags], a
 ENDC
-	hlcoord 2, OPTION_CANCEL_Y
-	ld de, OptionMenuCancelText
+	hlcoord 2, OPTION_DONE_Y
+	ld de, OptionMenuDoneText
 	call PlaceString
 	xor a
 	ld [wCurrentMenuItem], a
@@ -548,7 +555,7 @@ ENDC
 	jr z, .checkDirectionKeys
 ; A was pressed
 	ld a, [wTopMenuItemY]
-	cp OPTION_CANCEL_Y ; is the cursor on Cancel?
+	cp OPTION_DONE_Y ; is the cursor on Done?
 	jr nz, .loop
 .exitMenu
 	ld a, SFX_PRESS_AB
@@ -572,7 +579,7 @@ IF DEF(_POKERGB_CORE)
 	cp OPTION_PACE_Y
 	jr z, .cursorInBattlePace
 ENDC
-	cp OPTION_CANCEL_Y ; cursor on Cancel?
+	cp OPTION_DONE_Y ; cursor on Done?
 	jr z, .loop
 ; cursor in Text Speed
 	bit B_PAD_LEFT, b
@@ -621,7 +628,7 @@ ENDC
 IF DEF(_POKERGB_CORE)
 	db OPTION_PACE_Y
 ENDC
-	db OPTION_CANCEL_Y
+	db OPTION_DONE_Y
 .rowsEnd
 .cursorInBattleAnimation
 	ld a, [wOptionsBattleAnimCursorX] ; battle animation cursor X coordinate
@@ -683,8 +690,8 @@ BattlePaceOptionText:
 	next " NORMAL   QUICK@"
 ENDC
 
-OptionMenuCancelText:
-	db "CANCEL@"
+OptionMenuDoneText:
+	db "DONE@"
 
 ; sets the options variable according to the current placement of the menu cursors in the options menu
 SetOptionsFromCursorPositions:
@@ -775,8 +782,8 @@ IF DEF(_POKERGB_CORE)
 	hlcoord 0, OPTION_PACE_Y
 	call .placeUnfilledRightArrow
 ENDC
-; cursor in front of Cancel
-	hlcoord 0, OPTION_CANCEL_Y
+; cursor in front of Done
+	hlcoord 0, OPTION_DONE_Y
 	ld a, 1
 .placeUnfilledRightArrow
 	ld e, a

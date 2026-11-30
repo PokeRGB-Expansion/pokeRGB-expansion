@@ -193,6 +193,8 @@ def main():
     add_check("tests/known_move_info.py", directory, *emulator, "--sgb-boot", sgb_boot)
     add_check("tests/author_checks.py", directory, *emulator)
     add_check("tests/author_build_options.py", directory.name, *emulator, *rgbds)
+    add_check("tests/save_replacement.py", directory, *emulator)
+    add_check("tests/npc_trades.py", directory, *emulator)
     run_checks(shard_checks(checks, index, count), args.jobs)
 
 

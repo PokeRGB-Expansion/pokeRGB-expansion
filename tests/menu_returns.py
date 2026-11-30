@@ -80,6 +80,68 @@ def check_release(game):
     assert rosters(game) == before
 
 
+def check_release_stats(game):
+    stock_pc(game)
+    game.put("wBoxSpecies", game.get_bytes("wBoxSpecies", 6) + bytes((0x1b, 0x1b)))
+    for slot, move in ((7, 0x39), (8, 0x55)):  # Surf and Thunderbolt.
+        game.put(f"wBoxMon{slot}Species", (0x1b,))
+        game.put(f"wBoxMon{slot}BoxLevel", (20,))
+        game.put(f"wBoxMon{slot}Nick", name_bytes("TWINS"))
+        game.put(f"wBoxMon{slot}Moves", (move, 0, 0, 0))
+        game.put(f"wBoxMon{slot}PP", (15, 0, 0, 0))
+    before = rosters(game)
+    open_bill(game)
+    move_down(game, 1)
+    move_down(game, 2)
+    game.press(A)
+    wait_list(game, (0, 0), box_name(0))
+    shows(game, "Release which", "START STATS")
+    view = scroll_list(game, 6, "TWINS")
+    game.press(START)
+    shows(game, "TWINS", "D PAD NAV", "ATTACK")
+    game.tick(95)
+    game.press(0)  # Right to the moves page.
+    shows(game, "STARYU", "SURF", "START INFO")
+    game.press(DOWN)
+    shows(game, "STARYU", "THUNDERBOLT", "START INFO")
+    game.tick(95)
+    game.press(B)
+    wait_list(game, (view[0] + 1, 2), "TWINS")
+    assert rosters(game) == before
+    release_prompt(game, "TWINS")
+    game.press(A)  # Refuse and inspect the other twin.
+    wait_list(game, (view[0] + 1, 2), "TWINS")
+    game.press(UP)
+    game.tick(18)
+    game.press(START)
+    shows(game, "TWINS", "ATTACK")
+    game.tick(95)
+    game.press(0)
+    shows(game, "SURF")
+    game.press(B)
+    wait_list(game, (view[0] + 1, 1), "TWINS")
+    release_prompt(game, "TWINS")
+    game.press(UP)
+    game.tick(18)
+    game.press(A)
+    shows(game, "released")
+    assert game.get("wBoxCount") == 19
+    assert game.get_bytes("wBoxMon7Nick", 11) == name_bytes("TWINS")
+    assert game.get("wBoxMon7Moves") == 0x55
+    assert rosters(game)[0] == before[0]
+
+    shows(game, "CHANGE BOX", "WITHDRAW", accept=True)
+    game.press(A)
+    wait_list(game, (0, 0), box_name(0))
+    view = scroll_list(game, 19, "CANCEL")
+    game.wait(lambda: "START STATS" not in game.visible_text())
+    game.press(START)
+    game.tick(45)
+    assert list_view(game) == view and "Release which" in game.visible_text()
+    game.press(B)
+    shows(game, "CHANGE BOX")
+
+
 def check_party_cancel(game):
     stock_pc(game)
     before = rosters(game)
@@ -194,7 +256,7 @@ def main():
     args = parser.parse_args()
     for color in ("red", "blue", "green"):
         rom = args.directory / f"poke{color}.gbc"
-        for check in (check_release, check_party_cancel):
+        for check in (check_release, check_release_stats, check_party_cancel):
             with Game(args.sameboy, args.boot, rom) as game:
                 game.new_game()
                 check(game)

@@ -20,7 +20,7 @@ Exercise both the initial learning question and the forget list with four occupi
 
 | Area | What the game checks |
 |---|---|
-| Field and map | Open OPTION in dark Rock Tunnel, after Flash and outdoors. Trace Town Map pins from Route 1 and the Power Plant. At both Cycling Road gates, try held and released direction input with and without a Bicycle. [Field tests](../../tests/field_sweep.py) |
+| Field and map | Open OPTION in dark Rock Tunnel, after Flash and outdoors. Test DONE before New Game and in the field. Open the Town Map from the Bag and with SELECT, including in Celadon and its Mart. Check Route 1 and the Power Plant at the ends of the list. At both Cycling Road gates, try held and released direction input with and without a Bicycle. [Field tests](../../tests/field_sweep.py) |
 | Party, items and Pokédex | Use SELECT in the party, confirm the item and amount in a TOSS prompt, register and use fishing rods, and browse the Pokédex by name. [Field menu tests](../../tests/field_menu_features.py) |
 | Supply and move INFO | Open supply details in the Bag, item PC and at a Mart. Read a move’s priority or high-critical property through FIGHT. Check the menu cursor, inventory and PP on return. [INFO tests](../../tests/supply_and_move_info.py) |
 | HP and level-one EXP | Compare full and damaged HP meters at high maximum HP. Catch and receive a level-one Pokémon into the party and an active box. Award its first seven EXP and check the resulting level. Check all six growth curves at levels one and two. [HP and EXP tests](../../tests/hp_and_level_one.py) |
@@ -155,6 +155,8 @@ The [GitHub workflow](../../.github/workflows/main.yml) runs on pushes to `maste
 | Future features | Extend tests for new content, build options and hardware claims as those features become available. |
 
 In a downstream repository, GitHub builds both presets and runs the [author checks](../../tests/author_checks.py) on Linux. They read that hack’s teams and starters from the built game. The `POKERGB_TEST_SUITE` repository variable accepts `author` or `reference`. PokéRGB itself defaults to the reference suite. The reference suite also tests author edits, including the lab and a real Route 3 battle, the Move Deleter option in both directions, and errors for invalid encounters and clipped descriptions. [Author walkthrough](../research/starter-and-trainer-authoring.md) · [Build option tests](../../tests/author_build_options.py)
+
+Before publishing, exercise a first save over another adventure through SAVE, Bill’s PC, the Cable Club and the Hall of Fame. Check that declining preserves the prior party, boxes and Hall of Fame and that confirmed saves reload. Play through inspection and cancellation with duplicate Pokémon at RELEASE and an NPC trade. [Save replacement](../../tests/save_replacement.py) · [Trade selection](../../tests/npc_trades.py)
 
 The spec validator checks local links, anchors and research records. Assembly checks and sample hacks cover selected game-data references. Rebuilding twice from clean inputs is a separate release check.
 

@@ -232,6 +232,12 @@ def check_box_changes(library, boot, rom):
                 game.wait(lambda: all(word in game.visible_text() for word in ("YES", "NO")), accept=True)
                 game.tick(14)
                 game.press(4)
+                game.wait(lambda: "Replace the older" in game.visible_text() and "YES" in game.visible_text())
+                assert game.get("wCurrentMenuItem") == 1  # Replacing the previous adventure starts on NO.
+                game.tick(16)
+                game.press(2)
+                game.tick(14)
+                game.press(4)
                 game.tick(170)
                 assert game.get("wCurrentBoxNum") == 0x81
                 assert bytes(game.battery()[8192:]) != save[8192:]

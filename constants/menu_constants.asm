@@ -50,6 +50,7 @@ DEF BIT_SECOND_MENU_OPTION_DEFAULT EQU 7
 ; menu exit method constants for list menus and the buy/sell/quit menu
 DEF CHOSE_MENU_ITEM   EQU 1 ; pressed A
 DEF CANCELLED_MENU    EQU 2 ; pressed B
+DEF INSPECT_MENU_ITEM EQU 3 ; pressed START on a Pokémon in RELEASE
 
 ; menu exit method constants for two-option menus
 DEF CHOSE_FIRST_ITEM  EQU 1
@@ -72,6 +73,7 @@ DEF CHOSE_SECOND_ITEM EQU 2
 	const SWAP_MONS_PARTY_MENU ; $04
 	const EVO_STONE_PARTY_MENU ; $05
 	const FIELD_REORDER_PARTY_MENU ; overworld party list with two or more members
+	const NPC_TRADE_PARTY_MENU
 ; party menu message IDs
 ; PartyMenuItemUseMessagePointers indexes (see engine/menus/party_menu.asm)
 	const_next $F0

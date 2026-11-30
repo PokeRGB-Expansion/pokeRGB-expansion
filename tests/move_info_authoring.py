@@ -75,6 +75,7 @@ def pc(game):
 
 def fight(game):
     game.put("wMoveMenuType", (0,))
+    game.put("wPartyMon1Moves", (MOVE_ID, 0x21, 0, 0))
     game.put("wBattleMonMoves", (MOVE_ID, 0x21, 0, 0))
     game.put("wBattleMonPP", (18, 35, 0, 0))
     game.invoke("MoveSelectionMenu")
@@ -237,6 +238,10 @@ def main():
                 game.new_game()
                 check(game)
                 print(f"{check.__name__}: custom Move INFO passed", flush=True)
+        from field_menu_features import check_tm_toss
+        with Game(args.sameboy.resolve(), args.boot.resolve(), rom) as game:
+            check_tm_toss(game, True, machine=MACHINE_ID, number=MACHINE_NUMBER, move=MOVE_NAME)
+        print("toss: custom machine and move name passed", flush=True)
         check_invalid_move_ids(source, command)
 
 

@@ -166,16 +166,8 @@ SaveMenu:
 	call SaveTheGame_YesOrNo
 	and a   ;|0 = Yes|1 = No|
 	ret nz
-	ld a, [wSaveFileStatus]
-	dec a
-	jr z, .save
-	call CheckPreviousSaveFile
-	jr z, .save
-	ld hl, OlderFileWillBeErasedText
-	call SaveTheGame_YesOrNo
-	and a
+	call ConfirmSaveReplacement
 	ret nz
-.save
 	call SaveGameData
 	hlcoord 1, 13
 	lb bc, 4, 18
@@ -204,6 +196,36 @@ SaveTheGame_YesOrNo:
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
 	ld a, [wCurrentMenuItem]
+	ret
+
+ConfirmSaveReplacement::
+	ld hl, OlderFileWillBeErasedText
+	jr CheckSaveReplacement
+
+ConfirmHallOfFameSave::
+	ld hl, .endingText
+	jr CheckSaveReplacement
+.endingText
+	text "Replace old save?"
+	line "NO: skip saving."
+	done
+
+; Return Z to save. Only replacing another adventure asks a question.
+CheckSaveReplacement:
+	ld a, [wSaveFileStatus]
+	cp 1 ; no valid save
+	ret z
+	cp SAVE_FILE_PREVIOUS_ADVENTURE
+	jr z, .warn
+	push hl
+	call CheckPreviousSaveFile
+	pop hl
+	ret z
+.warn
+	call PrintText
+	farcall YesNoChoiceDefaultNo
+	ld a, [wCurrentMenuItem]
+	and a
 	ret
 
 WouldYouLikeToSaveText:
@@ -462,11 +484,21 @@ ChangeBox::
 	call PreviewBox
 	jr .showPicker
 .askToChange
+	ld a, [wCurrentBoxNum]
+	and BOX_NUM_MASK
+	inc a
+	ld hl, wBoxPreviewNumber
+	cp [hl]
 	ld hl, WhenYouChangeBoxText
+	jr nz, .askToSave
+	ld hl, WouldYouLikeToSaveText
+.askToSave
 	call PrintText
 	call YesNoChoice
 	ld a, [wCurrentMenuItem]
 	and a
+	jr nz, .showPicker
+	call ConfirmSaveReplacement
 	jr nz, .showPicker
 
 ; Only the confirmed path writes any save data.
@@ -767,8 +799,7 @@ GetMonCountsForBoxesInBank:
 	ret
 
 ; check if we're trying to save over a different playthrough
-; return result in zero flag
-; z set: a valid save file was found, and saved PlayerID is different from wPlayerID
+; Return NZ if the saved trainer ID differs from the current one.
 CheckPreviousSaveFile:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
@@ -785,7 +816,10 @@ CheckPreviousSaveFile:
 	ld c, a
 	ld a, [sMainDataCheckSum]
 	cp c
-	jr nz, .next ; return z set if save data is corrupted
+	jr z, .checkID
+	xor a ; no valid older file
+	jr .next
+.checkID
 	ld hl, sMainData + (wPlayerID - wMainDataStart) ; player ID
 	ld a, [hli]
 	ld h, [hl]

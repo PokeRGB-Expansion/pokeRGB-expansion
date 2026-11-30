@@ -154,6 +154,11 @@ SECTION "Bill's PC", ROMX
 INCLUDE "engine/pokemon/bills_pc.asm"
 
 
+SECTION "PC release picker", ROMX
+
+INCLUDE "engine/pokemon/pc_release.asm"
+
+
 SECTION "Battle Engine 3", ROMX
 
 INCLUDE "engine/battle/print_type.asm"
@@ -333,9 +338,13 @@ INCLUDE "engine/battle/ghost_marowak_anim.asm"
 INCLUDE "engine/battle/battle_transitions.asm"
 INCLUDE "engine/items/town_map.asm"
 INCLUDE "engine/gfx/mon_icons.asm"
-INCLUDE "engine/events/in_game_trades.asm"
 INCLUDE "engine/gfx/palettes.asm"
 INCLUDE "engine/menus/save.asm"
+
+
+SECTION "In-game trades", ROMX
+
+INCLUDE "engine/events/in_game_trades.asm"
 
 
 SECTION "Itemfinder 1", ROMX

@@ -280,6 +280,14 @@ PartyMenuMessagePointers:
 	dw PartyMenuSwapMonText
 	dw PartyMenuItemUseText
 	dw FieldPartyMenuText
+	dw NPCTradePartyMenuText
+
+NPCTradePartyMenuText:
+	text "Trade which"
+	line "@"
+	text_ram wInGameTradeGiveMonName
+	text "?"
+	done
 
 FieldPartyMenuText:
 	text "Choose a #MON."

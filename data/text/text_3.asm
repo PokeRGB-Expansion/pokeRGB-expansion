@@ -14,9 +14,8 @@ _GameSavedText::
 	done
 
 _OlderFileWillBeErasedText::
-	text "The older file"
-	line "will be erased to"
-	cont "save. Okay?"
+	text "Replace the older"
+	line "save file?"
 	done
 
 _WhenYouChangeBoxText::

@@ -301,35 +301,9 @@ BillsPCRelease:
 	call PrintText
 	jp BillsPCMenu
 .start
-	farcall ResetItemListPosition
-.loop
-	farcall RestoreReleaseListPosition
-	ld a, [wCurrentMenuItem]
-	ld [wPartyAndBillsPCSavedMenuItem], a
-	ld hl, wBoxCount
-	call DisplayMonListMenu
-	jp c, BillsPCMenu
-	farcall SaveItemListPosition
-	ld a, [wWhichPokemon]
-	push af
-	ld a, [wCurPartySpecies]
-	ld [wNamedObjectIndex], a
-	call GetMonName
-	ld hl, ReleaseIdentityText
-	call PrintText
-	call SaveScreenTilesToBuffer1
-	call InitYesNoTextBoxParameters
-	push hl
-	ld hl, wTwoOptionMenuID
-	set BIT_SECOND_MENU_OPTION_DEFAULT, [hl]
-	pop hl
-	call DisplayYesNoChoice
-	pop af
-	ld [wWhichPokemon], a
-	ld a, [wCurrentMenuItem]
-	and a
-	jr nz, .loop
-	inc a
+	farcall ChooseBoxMonToRelease
+	jp nc, BillsPCMenu
+	ld a, 1
 	ld [wRemoveMonFromBox], a
 	call RemovePokemon
 	call WaitForSoundToFinish
@@ -343,14 +317,21 @@ BillsPCChangeBox:
 	farcall ChangeBox
 	jp BillsPCMenu
 
+DisplayReleaseMonListMenu::
+	ld a, PCRELEASELISTMENU
+	ld hl, wBoxCount
+	jr DisplayMonListMenuWithType
+
 DisplayMonListMenu:
+	xor a ; PCPOKEMONLISTMENU
+DisplayMonListMenuWithType:
+	ld [wListMenuID], a
 	ld a, l
 	ld [wListPointer], a
 	ld a, h
 	ld [wListPointer + 1], a
 	xor a
 	ld [wPrintItemPrices], a
-	ld [wListMenuID], a
 	inc a                ; MONSTER_NAME
 	ld [wNameListType], a
 	ld a, [wPartyAndBillsPCSavedMenuItem]
@@ -482,6 +463,7 @@ DisplayDepositWithdrawMenu:
 	ld a, BOX_DATA
 .next2
 	ld [wMonDataLocation], a
+ViewPCMonStats::
 	predef StatusScreen
 	call ReloadTilesetTilePatterns
 	call RunDefaultPaletteCommand
@@ -555,18 +537,6 @@ NoMonText:
 
 CantTakeMonText:
 	text_far _CantTakeMonText
-	text_end
-
-ReleaseWhichMonText:
-	text_far _ReleaseWhichMonText
-	text_end
-
-ReleaseIdentityText:
-	text "Release @"
-	text_ram wStringBuffer
-	text_low
-	text "Species @"
-	text_ram wNameBuffer
 	text_end
 
 MonWasReleasedText:

@@ -156,6 +156,44 @@ def check_red_game_corner(game):
     assert game.get_bytes("wPlayerCoins", 2) == bytes((0, 0))
 
 
+def check_prize_levels(game, red):
+    seed_party(game)
+    game.put("wOptions", (0xc1,))
+    game.put("wNumBagItems", (1, COIN_CASE, 1, 0xff))
+    game.put("wPlayerCoins", (0x99, 0x99))
+    levels = ((9, 8, 17), (18, 25, 26)) if red else ((6, 12, 17), (20, 24, 18))
+    for counter, expected in enumerate(levels):
+        game.enter_map(0x89, 5, 2 + 2 * counter, 3)
+        game.put("wSpritePlayerStateData1FacingDirection", (4,))
+        game.press(A)
+        name = "PORYGON" if counter else "CLEFAIRY"
+        shows(game, name, "Which prize", accept=True)
+        for i, level in enumerate(expected):
+            row = 4 + 2 * i
+            assert game.get("wTileMap", row * 20 + 13) == 0x6e  # Level glyph
+            assert game.visible_text().splitlines()[row][14:17].strip() == str(level)
+        if counter == 0:
+            game.press(B)
+            game.wait(lambda: name not in game.visible_text())
+    for _ in range(2):
+        game.tick(18)
+        game.press(DOWN)
+    game.tick(18)
+    game.press(A)
+    shows(game, "YES", "NO", "PORYGON", accept=True)
+    game.tick(16)
+    game.press(A)
+    for _ in range(250):
+        if game.get("wPlayerCoins") != 0x99:
+            break
+        game.tick(8)
+        game.press(B if "nickname" in game.visible_text() else A)
+    assert game.get("wPartyMon3Species") == PORYGON
+    assert game.get("wPartyMon3Level") == levels[1][2]
+    remaining = 0 if red else 0x3499
+    assert game.get_bytes("wPlayerCoins", 2) == remaining.to_bytes(2, "big")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -166,6 +204,9 @@ def main():
     for color in ("red", "blue", "green"):
         rom = args.directory / f"poke{color}.gbc"
         checks = [check_bag_toss, check_pc_toss, check_pc_storage, check_shop_sale]
+        with Game(args.sameboy, args.boot, rom) as game:
+            game.new_game()
+            check_prize_levels(game, color == "red")
         if color == "red":
             checks.append(check_red_game_corner)
         for check in checks:

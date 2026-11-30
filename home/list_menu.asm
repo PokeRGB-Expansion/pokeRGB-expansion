@@ -34,7 +34,7 @@ DisplayListMenuID::
 	hlcoord 4, 2 ; coordinates of upper left corner of menu text box
 	lb de, 9, 14 ; height and width of menu text box
 	ld a, [wListMenuID]
-	and a ; PCPOKEMONLISTMENU?
+	and $ff ^ LIST_START_STATS ; either kind of PC Pokémon list?
 	jr nz, .skipMovingSprites
 	call UpdateSprites
 .skipMovingSprites
@@ -92,8 +92,10 @@ DisplayListMenuIDLoop::
 	jp z, .checkOtherKeys
 	bit B_PAD_B, a
 	jp nz, .checkOtherKeys
-	farcall InspectListedMove
-	jp DisplayListMenuIDLoop
+	farcall HandleListStart
+	jp nc, DisplayListMenuIDLoop
+	ld a, INSPECT_MENU_ITEM
+	jp .finishSelection
 .buttonAPressed
 	ld a, [wCurrentMenuItem]
 	call PlaceUnfilledArrowMenuCursor
@@ -134,7 +136,7 @@ DisplayListMenuIDLoop::
 	ld a, [hl]
 	ld [wCurListMenuItem], a
 	ld a, [wListMenuID]
-	and a ; PCPOKEMONLISTMENU?
+	and $ff ^ LIST_START_STATS ; either kind of PC Pokémon list?
 	jr z, .pokemonList
 ; if it's an item menu
 	ASSERT wCurListMenuItem == wCurItem
@@ -169,6 +171,7 @@ DisplayListMenuIDLoop::
 	ld de, wNameBuffer
 	call CopyToStringBuffer
 	ld a, CHOSE_MENU_ITEM
+.finishSelection
 	ld [wMenuExitMethod], a
 	ld a, [wCurrentMenuItem]
 	ld [wChosenMenuItem], a
@@ -409,7 +412,7 @@ PrintListMenuEntries::
 	push hl
 	push de
 	ld a, [wListMenuID]
-	and a ; PCPOKEMONLISTMENU?
+	and $ff ^ LIST_START_STATS ; either kind of PC Pokémon list?
 	jr z, .pokemonPCMenu
 	cp MOVESLISTMENU
 	jr z, .movesMenu
@@ -457,7 +460,7 @@ PrintListMenuEntries::
 	call PrintBCDNumber
 .skipPrintingItemPrice
 	ld a, [wListMenuID]
-	and a ; PCPOKEMONLISTMENU?
+	and $ff ^ LIST_START_STATS ; either kind of PC Pokémon list?
 	jr nz, .skipPrintingPokemonLevel
 ; print Pokemon level
 	ld a, [wNamedObjectIndex]

@@ -80,7 +80,8 @@ def list_view(game):
 
 def wait_list(game, view, name):
     game.wait(lambda: game.get("wTopMenuItemY") == 4 and list_view(game) == view
-              and name in game.visible_text() and "STATS" not in game.visible_text())
+              and name in game.visible_text()
+              and ("STATS" not in game.visible_text() or "START STATS" in game.visible_text()))
     game.tick(18)
     assert list_view(game) == view
 

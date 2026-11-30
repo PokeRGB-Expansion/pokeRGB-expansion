@@ -26,9 +26,11 @@ HallOfFameResetEventsAndSaveScript:
 	push af
 	xor a
 	ld [wJoyIgnore], a
-	predef HallOfFamePC
-	pop af
+	farcall HallOfFamePC
+	pop bc ; B = original text speed; keep the save decision in the flags
+	ld a, b
 	ld [wLetterPrintingDelayFlags], a
+	jr nz, .endGame
 	ld hl, wStatusFlags7
 	res BIT_NO_MAP_MUSIC, [hl]
 	ASSERT wStatusFlags7 + 1 == wElite4Flags
@@ -48,6 +50,7 @@ HallOfFameResetEventsAndSaveScript:
 	ld a, PALLET_TOWN
 	ld [wLastBlackoutMap], a
 	farcall SaveGameData
+.endGame
 	ld b, 5
 .delayLoop
 	ld c, 600 / 5

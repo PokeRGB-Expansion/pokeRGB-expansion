@@ -29,6 +29,43 @@ def select_start_item(game, index):
     game.press(A)
 
 
+def check_title_options(game, core):
+    game.tick(240)
+    game.press(START)
+    advance_text_until(game, lambda: "NEW GAME" in game.visible_text() and "OPTION" in game.visible_text())
+    game.tick(30)
+    game.press(DOWN)
+    game.tick(16)
+    game.press(A)
+    game.wait(lambda: "DONE" in game.visible_text())
+    original = game.get("wOptions")
+    for _ in range(2):
+        game.tick(18)
+        game.press(DOWN)
+    game.tick(18)
+    game.press(RIGHT)
+    game.wait(lambda: game.get("wOptions") == original ^ 0x40)
+    for _ in range(2 if core else 1):
+        game.tick(18)
+        game.press(DOWN)
+    game.tick(18)
+    game.press(A)  # DONE on the title menu
+    game.wait(lambda: "NEW GAME" in game.visible_text())
+    assert game.get("wOptionsInitialized") and game.get("wOptions") == original ^ 0x40
+    game.tick(35)
+    game.enter_new_game()
+    assert game.get("wOptions") == original ^ 0x40
+    select_start_item(game, 4)
+    game.wait(lambda: "BATTLE STYLE" in game.visible_text() and "DONE" in game.visible_text())
+    for _ in range(4 if core else 3):
+        game.tick(18)
+        game.press(DOWN)
+    game.tick(18)
+    game.press(A)  # DONE in the running adventure
+    game.wait(lambda: "OPTION" in game.visible_text() and "DONE" not in game.visible_text())
+    assert game.get("wOptions") == original ^ 0x40
+
+
 def menu_and_save(game, core):
     game.new_game()
     seed_party(game)
@@ -36,7 +73,7 @@ def menu_and_save(game, core):
     options = game.get("wOptions")
     assert not options & QUICK
     select_start_item(game, 4)  # OPTION without the Pokédex
-    game.wait(lambda: "CANCEL" in game.visible_text())
+    game.wait(lambda: "DONE" in game.visible_text())
     assert ("BATTLE PACE" in game.visible_text()) == core
     if core:
         game.wait(lambda: "QUICK" in game.visible_text())
@@ -171,6 +208,8 @@ def main():
     parser.add_argument("--boot", type=Path, required=True)
     args = parser.parse_args()
     core = args.directory.name == "core"
+    with Game(args.sameboy, args.boot, args.directory / "pokegreen.gbc") as game:
+        check_title_options(game, core)
     for color in ("red", "blue", "green"):
         fixture = args.sameboy, args.boot, args.directory / f"poke{color}.gbc"
         with Game(*fixture) as game:

@@ -2,6 +2,7 @@ DrawStorageListCapacity::
 	ld a, [wListMenuID]
 	cp ITEMLISTMENU
 	jr z, .itemList
+	and $ff ^ LIST_START_STATS
 	cp PCPOKEMONLISTMENU
 	ret nz
 	ld hl, wBoxCount

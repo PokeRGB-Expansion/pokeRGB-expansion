@@ -26,22 +26,8 @@ DisplayTownMap:
 	ld de, TownMapCursor
 	lb bc, BANK(TownMapCursor), (TownMapCursorEnd - TownMapCursor) / TILE_1BPP_SIZE
 	call CopyVideoDataDouble
-	; The opening pin shows the current map. If it coincides with the first
-	; Up or Down destination, start browsing from that entry.
-	pop af
-	ld b, a
-	ld a, [TownMapOrder + 1]
-	cp b
-	ld a, 1
-	jr z, .haveCursor
-	ld a, [TownMapOrderEnd - 1]
-	cp b
-	ld a, TownMapOrderEnd - TownMapOrder - 1
-	jr z, .haveCursor
-	xor a
-.haveCursor
-	ld [wWhichTownMapLocation], a
-	ld a, b
+	call SetInitialTownMapCursor
+	pop af ; display the current map, even when only its outdoor pin is browsable
 	jr .enterLoop
 
 .townMapLoop
@@ -119,6 +105,65 @@ DisplayTownMap:
 .noUnderflow
 	ld [wWhichTownMapLocation], a
 	jp .townMapLoop
+
+SetInitialTownMapCursor:
+	ld a, [wCurMap]
+	call .findMap
+	jr c, .useIndex
+; If a place has no entry or matching pin, browse from the last outdoor map.
+	ld a, [wLastMap]
+	call .findMap
+	ld a, b
+	jr c, .fallback
+	xor a
+.fallback
+	ld [wWhichTownMapLocation], a
+	ld a, [wCurMap]
+	ld de, wTownMapCoords
+	call LoadTownMapEntry
+	ld a, [de]
+	ld c, a ; current pin
+	ld d, h
+	ld e, l ; current place name
+	ld hl, TownMapOrder
+	ld b, 0
+.next
+	ld a, [hli]
+	cp -1
+	ret z
+	push hl
+	push bc
+	push de
+	ld de, wTownMapCoords
+	call LoadTownMapEntry
+	pop de
+	pop bc
+	ld a, l
+	cp e
+	jr nz, .checkPin
+	ld a, h
+	cp d
+	jr z, .matchedName
+.checkPin
+	ld a, [wTownMapCoords]
+	cp c
+	jr nz, .advance
+	ld a, b
+	ld [wWhichTownMapLocation], a ; e.g. Silph Co. shares Saffron’s pin
+.advance
+	pop hl
+	inc b
+	jr .next
+.matchedName
+	pop hl
+.useIndex
+	ld a, b
+	ld [wWhichTownMapLocation], a
+	ret
+.findMap
+	ld hl, TownMapOrder
+	ld de, 1
+	jp IsInArray
 
 INCLUDE "data/maps/town_map_order.asm"
 

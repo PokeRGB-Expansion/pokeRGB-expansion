@@ -2741,6 +2741,19 @@ TossItem_::
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	call CopyToStringBuffer
+	ld a, [wCurItem]
+	cp TM01
+	jr c, .ordinaryItem
+	cp TM01 + NUM_TMS
+	jr nc, .ordinaryItem
+	ld [wMoveInfoMove], a
+	farcall ReadMoveInfoMachine
+	farcall ReadMoveInfoName
+	ld hl, ConfirmTossTMText
+	call PrintText
+	farcall YesNoChoiceDefaultNo
+	jr .chosen
+.ordinaryItem
 	ld hl, IsItOKToTossItemText
 	call PrintText
 	hlcoord 14, 7
@@ -2748,6 +2761,7 @@ TossItem_::
 	ld a, TWO_OPTION_MENU
 	ld [wTextBoxID], a
 	call DisplayTextBoxID ; yes/no menu
+.chosen
 	ld a, [wMenuExitMethod]
 	cp CHOSE_SECOND_ITEM
 	pop hl
@@ -2773,6 +2787,10 @@ TossItem_::
 	pop hl
 	scf
 	ret
+
+ConfirmTossTMText:
+	text_far _ConfirmTossTMText
+	text_end
 
 ThrewAwayItemText:
 	text_far _ThrewAwayItemText

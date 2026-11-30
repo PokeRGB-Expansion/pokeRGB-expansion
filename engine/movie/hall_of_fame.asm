@@ -1,4 +1,6 @@
 AnimateHallOfFame:
+	farcall ConfirmHallOfFameSave
+	push af ; Z permits recording the team and the adventure after the credits
 	call HoFFadeOutScreenAndMusic
 	call ClearScreen
 	ld c, 100
@@ -77,7 +79,9 @@ AnimateHallOfFame:
 	ld bc, HOF_MON
 	call AddNTimes
 	ld [hl], $ff
-	call SaveHallOfFameTeams
+	pop af
+	push af
+	call z, SaveHallOfFameTeams
 	xor a
 	ld [wHoFMonSpecies], a
 	inc a
@@ -89,6 +93,7 @@ AnimateHallOfFame:
 	ldh [hWY], a
 	ld hl, rLCDC
 	res B_LCDC_BG_MAP, [hl]
+	pop af
 	ret
 
 HallOfFameText:

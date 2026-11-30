@@ -7,6 +7,7 @@ from adventure_checkpoints import advance_text_until, shows
 from battle_pace import restore, snapshot
 from battle_stats_return import battle_ready, start_battle
 from cartridge_smoke import Game
+from pp_restore_readout import choose_party_member, readout
 from move_swap_smoke import (
     A, B, UP, DOWN, SELECT, START, CURSOR, SOURCE_MARKER, battle_row, hover, run_counter, wait_row,
 )
@@ -171,9 +172,61 @@ def check_single_move(game):
     wait_row(game, 1)
 
 
+def copied_info(game, name, pp):
+    shows(game, name, "PP LEFT")
+    assert game.visible_text().splitlines()[14].split() == ["PP", "LEFT", str(pp)]
+
+
+def check_mimic(game):
+    mimic, fire_blast, max_ether = 0x66, 0x7e, 0x51
+    original = (mimic, TACKLE, 0, 0)
+    open_fight(game, original, (10, 35, 0, 0))
+    game.put("wEnemyMonMoves", (fire_blast, SPLASH, 0, 0))
+    game.put("wEnemyMonPP", (5, 40, 0, 0))
+    game.put("wEnemyMonStatus", (7,))  # Sleep through these two player turns.
+    game.put("wPlayerBattleStatus2", (game.get("wPlayerBattleStatus2") | 1,))  # X Accuracy
+    press(game, A)
+    advance_text_until(game, lambda: "WHICH TECHNIQUE" in game.visible_text())
+    press(game, A)
+    advance_text_until(game, lambda: game.get("wBattleMonMoves") == fire_blast and battle_ready(game))
+    press(game, A)
+    wait_row(game, 1)
+    assert game.visible_text().splitlines()[11].split() == ["PP", "9"]
+    press(game, START)
+    copied_info(game, "FIRE BLAST", 9)
+    press(game, DOWN)
+    stats(game, "TACKLE", 35, 35, 35)
+    press(game, UP)
+    copied_info(game, "FIRE BLAST", 9)
+    press(game, B)
+    wait_row(game, 1)
+    press(game, B)
+    game.wait(lambda: battle_ready(game))
+
+    # Restoring the underlying Mimic gives the copied slot ten Fire Blasts.
+    game.put("wNumBagItems", (1, max_ether, 1, 0xff))
+    press(game, DOWN)
+    press(game, A)
+    shows(game, "MAX ETHER")
+    press(game, A)
+    choose_party_member(game, 0)
+    advance_text_until(game, lambda: readout(game) == (9, 10))
+    press(game, A)
+    advance_text_until(game, lambda: game.get("wNumBagItems") == 0 and battle_ready(game))
+    assert game.get_bytes("wPartyMon1Moves", 4) == bytes(original)
+    assert game.get("wBattleMonPP") == game.get("wPartyMon1PP") == 10
+    press(game, UP)
+    press(game, A)
+    wait_row(game, 1)
+    assert game.visible_text().splitlines()[11].split() == ["PP", "10"]
+    press(game, START)
+    copied_info(game, "FIRE BLAST", 10)
+
+
 def check_transform(game):
-    original = bytes((TRANSFORM, TACKLE, 0, 0))
-    open_fight(game, original, bytes((10, 35, 0, 0)))
+    # The second move matches the original slot but still has Transform's temporary PP.
+    original = bytes((TRANSFORM, TAIL_WHIP, 0, 0))
+    open_fight(game, original, bytes((10, 30, 0, 0)))
     copied = bytes((SPLASH, TAIL_WHIP, 0, 0))
     game.put("wEnemyMonMoves", copied)
     game.put("wEnemyMonPP", (40, 30, 0, 0))
@@ -184,14 +237,14 @@ def check_transform(game):
     wait_row(game, 1)
     before = battle_state(game)
     press(game, START)
-    shows(game, "SPLASH", "PP", "BASE")
+    copied_info(game, "SPLASH", 5)
     press(game, SELECT)
     press(game, DOWN)
     shows(game, "TAIL WHIP", "Defense 1 stage")
     press(game, DOWN)  # Two empty slots follow; neither is a move.
     shows(game, "TAIL WHIP", "Defense 1 stage")
     press(game, SELECT)
-    stats(game, "TAIL WHIP", 5, 30, 30)
+    copied_info(game, "TAIL WHIP", 5)
     press(game, B)
     wait_row(game, 2)
     assert battle_state(game) == before
@@ -212,7 +265,7 @@ def main():
             start_battle(game, tower=False, scoped=False)
             entered = snapshot(game)
             for check in (check_compare_and_choose, check_cancel_counter, check_pending_swap,
-                          check_disabled, check_single_move, check_transform):
+                          check_disabled, check_single_move, check_transform, check_mimic):
                 restore(game, entered)
                 check(game)
         print(f"{args.directory.name} {color}: FIGHT move comparison, swap and Transform passed", flush=True)

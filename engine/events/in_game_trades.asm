@@ -61,9 +61,9 @@ DoInGameTradeDialogue:
 	call .printText
 	ld a, TRADETEXT_NO_TRADE
 	ld [wInGameTradeTextPointerTableIndex], a
-	call YesNoChoice
-	ld a, [wCurrentMenuItem]
-	and a
+	call WaitForTextScrollButtonPress
+	ldh a, [hJoyFiltered]
+	bit B_PAD_B, a
 	jr nz, .printText
 	call InGameTrade_DoTrade
 	jr c, .printText
@@ -97,9 +97,11 @@ InGameTrade_GetMonName:
 INCLUDE "data/events/trades.asm"
 
 InGameTrade_DoTrade:
-	xor a ; NORMAL_PARTY_MENU
+	xor a
+	ld [wMenuItemToSwap], a
+	ld a, NPC_TRADE_PARTY_MENU
 	ld [wPartyMenuTypeOrMessageID], a
-	dec a
+	ld a, $ff
 	ld [wUpdateSpritesEnabled], a
 	call DisplayPartyMenu
 	push af
@@ -112,7 +114,14 @@ InGameTrade_DoTrade:
 	ld a, [wCurPartySpecies]
 	cp b
 	ld a, TRADETEXT_WRONG_MON
-	jr nz, .tradeFailed ; jump if the selected mon's species is not the required one
+	jp nz, .tradeFailed ; jump if the selected mon's species is not the required one
+	call GetPartyMonName2
+	ld hl, .confirmText
+	call PrintText
+	farcall YesNoChoiceDefaultNo
+	ld a, [wCurrentMenuItem]
+	and a
+	jr nz, InGameTrade_DoTrade ; choose a different party member or cancel
 	ld a, [wWhichPokemon]
 	ld hl, wPartyMon1Level
 	ld bc, PARTYMON_STRUCT_LENGTH
@@ -159,6 +168,16 @@ InGameTrade_DoTrade:
 .tradeSucceeded
 	ld [wInGameTradeTextPointerTableIndex], a
 	ret
+
+; Both a ten-character nickname and a ten-character species fit on two lines.
+.confirmText
+	text "Trade @"
+	text_ram wNameBuffer
+	text_start
+	line "for @"
+	text_ram wInGameTradeReceiveMonName
+	text "?"
+	done
 
 InGameTrade_RestoreScreen:
 	call GBPalWhiteOutWithDelay3

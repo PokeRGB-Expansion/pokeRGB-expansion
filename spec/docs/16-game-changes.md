@@ -20,6 +20,8 @@ Choose **Minimal** for the original Red/Blue battle and team-building rules with
 
 In Minimal and Core, a small Poké Ball beside an identified wild opponent means your Pokédex already records that species as owned. Trading for a species counts, and releasing your last copy keeps the mark. It also works on ordinary Safari encounters. A hidden Tower ghost and the Old Man’s demonstration show no ball.
 
+If Mimic or Transform gives your Pokémon a temporary move, FIGHT shows its remaining PP. A copied move can have more uses than the move normally starts with. When choosing a move for Ether or PP Up, its current and maximum PP appear beneath the question. [Item and battle screens](../research/tm-toss-and-pp.png)
+
 Below your Pokémon’s HP, the EXP bar shows how far it has progressed from its current level to the next. Switching Pokémon changes the bar. A knockout updates it during the existing EXP message. At maximum level the track is empty. [Display rules and author settings](../research/battle-hud-displays.md)
 
 Both presets reserve the final HP-bar pixel for full health. At 258/259 HP you can now see the gap in battle, in the party and in STATS. [HP and level-one experience checks](../../tests/hp_and_level_one.py)
@@ -31,19 +33,25 @@ Core also adds **BATTLE PACE** to OPTION. NORMAL is the default. QUICK shortens 
 | When you… | What happens |
 |---|---|
 | Face a cuttable tree, a usable shore or a pushable boulder | Press A and confirm Cut, Surf or Strength if a party member can use it here. Fly and Flash keep their existing menu commands. |
-| Register a Bicycle or a fishing rod from the Bag | Press SELECT in the field to use the registered item. All three rods work. The shortcut follows the same fishing and riding rules as USE. The Bag marks the registered item with SELECT. Registering a different item moves the mark. |
+| Register a Town Map, Bicycle or fishing rod from the Bag | Press SELECT in the field to use the item while you carry it. The Bag marks your choice with SELECT. Registering another item moves the mark. Closing a map opened this way returns you to the field. |
 | Reorder a party of two or more in the field | Press SELECT on one Pokémon, move to the other and press A or SELECT to swap them. B cancels. The explicit SWITCH command also works. |
-| Fill both your six-member party and your current box | Change boxes at a PC before catching another Pokémon. The chooser shows occupancy. Highlight a box and press START to view its Pokémon. Page with the D-pad and press B to return. Press A on a box and confirm to save and make it the new destination. |
+| Fill both your six-member party and your current box | Change boxes at a PC before catching another Pokémon. The chooser shows occupancy. Highlight a box and press START to view its Pokémon. Page with the D-pad and press B to return. Press A on another box and confirm to save and switch. Selecting the active box offers to save in place. |
 | Leave the first box change without choosing a box | Your previous save keeps its party and its stored Pokémon. Retail Red/Blue can mark its inactive boxes empty. |
 | Want to forget a move, including an HM | In Core, visit the Move Deleter in the Fuchsia house between the Pokémon Center and Bill’s family. Choose a Pokémon, then highlight a move. START shows its details and lets you compare the other moves. B returns to the highlighted move. The final question names the move and starts on NO. He refuses to remove the last move. Minimal keeps the original HM commitment. |
 
 Passing up Recover at level 31 still matters for Alakazam in both presets. A party-menu Move Reminder, direct moves between boxes and automatic placement of catches are planned extensions. [Field eligibility](../research/field-shortcut-contract.md) · [Storage design](../research/storage-policy-and-code.md) · [Move services](../research/exp-pacing-and-move-services.md)
 
+## Saving, releasing and trading
+
+When a new adventure would replace an older save, the game asks before writing and starts on NO. This applies to SAVE, changing boxes and entering the Cable Club. At the Hall of Fame, NO lets the ending and credits play while preserving the older adventure and its teams. Saving again in the same adventure takes the usual number of button presses.
+
+In Bill’s PC, RELEASE shows which Pokémon you are choosing. START opens STATS. B returns to the individual you last inspected, even if two have the same nickname. The final question still starts on NO. For an in-game trade, choose a party member and confirm its nickname and the species you’ll receive. NO returns to your choice; B from the party list declines the trade. [Release and trade checks](../../tests/menu_returns.py) · [Trade consent](../../tests/npc_trades.py)
+
 ## Menus and travel
 
 - Press SELECT in the Pokédex to switch from number order to an alphabetical list of species you have seen. A seen species stays selected across the two views. If you started on an unseen number, returning to number order restores that row. Species you have only seen still hide the details that require catching them.
-- The Bag and item PC show the item and chosen quantity when you confirm TOSS. You can cancel before losing anything.
-- In an unlit Rock Tunnel, OPTION is readable and the map is dark again when you close it. On the Town Map, the first directional press advances from Route 1 and the Power Plant.
+- The Bag and item PC show the item and chosen quantity when you confirm TOSS. For a TM, the question includes its number and move name, and NO starts selected.
+- In an unlit Rock Tunnel, OPTION is readable and the map is dark again when you close it. DONE closes OPTION on the title menu and in the field. Changes apply immediately; saving the adventure keeps them for next time. The Town Map starts browsing at your location. In Celadon, Up goes to Saffron and Down goes to Route 7.
 - In Core, both Cycling Road guards turn you back if you have no Bicycle, even when you hold Left through the warning. Minimal keeps the original gate behavior.
 
 [Field and Town Map checks](../../tests/field_sweep.py) · [Pokédex, TOSS, party and fishing checks](../../tests/field_menu_features.py)
@@ -55,6 +63,8 @@ Oak’s aide gives EXP. ALL once. Both presets refuse to toss or sell it and sti
 ## Inspect a move
 
 Highlight a TM or HM and press START for its move’s type, power, listed accuracy and PP. SELECT switches to the effect and back. At a Mart or the Game Corner, press Up/Down to compare offers on the same page. A shows your whole party and who can learn the move. B returns to the last machine you inspected, ready to buy if you choose. In STATS or FIGHT, Up/Down compares your moves without closing INFO. B from FIGHT’s INFO leaves the last inspected move highlighted for your next choice. When a Pokémon with four moves can learn another, press START before answering or while choosing what to forget. Up/Down browses its four old moves. Left/Right compares your candidate with the new move on the same page.
+
+At the Game Corner, the prize counter shows each Pokémon’s level next to its name before you spend coins. [Town Map, DONE and prize screens](../research/map-options-prizes.png)
 
 At the Celadon stone counter, press START on a stone and A to check your party. ABLE means that Pokémon can use the stone. Browse another stone with Up/Down or press B to return to the counter. At the rooftop vending machine, START shows the drink's healing amount. Up/Down compares drinks and B returns to the highlighted price. Press A at the machine to buy.
 

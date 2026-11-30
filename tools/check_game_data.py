@@ -63,6 +63,18 @@ def check_encounters(rom, labels, dex):
             check_group(start + 1, rom.data[start], labels.get(start, f"fishing table at ${start:x}"))
 
 
+def check_prizes(rom, dex):
+    entries = rom.between("PrizeMonLevelDictionary", "PrizeMonLevelDictionary.end")
+    levels = set(entries[::2])
+    for window in (1, 2):
+        table = f"PrizeMenuMon{window}Entries"
+        for slot, species in enumerate(rom.table(table, 3), 1):
+            check_species(dex, species, f"{table}, slot {slot}")
+            if species not in levels:
+                raise ValueError(f"{table}, slot {slot}: add a level for species ${species:02x} "
+                                 "in data/events/prize_mon_levels.asm.")
+
+
 def check_descriptions(rom, labels):
     descriptions = {rom.offset(name) for name in ("MoveInfoHighCritical", "MoveInfoPriority", "MoveInfoBothTraits")}
     for pos in range(rom.offset("MoveInfoDescriptions"), rom.offset("MoveInfoDescriptions.end"), 2):
@@ -99,6 +111,7 @@ def main():
         for slot, species in enumerate(rom.table("OaksLabStarterBalls", 12)[::4], 1):
             check_species(dex, species, f"Lab starter {slot}")
         check_encounters(rom, labels, dex)
+        check_prizes(rom, dex)
         check_descriptions(rom, labels)
     except ValueError as error:
         parser.exit(1, f"{args.game}: {error}\n")

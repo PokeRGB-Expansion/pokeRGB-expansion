@@ -113,21 +113,39 @@ GetPrizeMenuId:
 	call PlaceString
 	jr .putNoThanksText
 .putMonName
-	ld a, [wPrize1]
-	ld [wNamedObjectIndex], a
-	call GetMonName
+	ld de, wPrize1
 	hlcoord 2, 4
-	call PlaceString
-	ld a, [wPrize2]
+	ld b, 3
+.monRow
+	ld a, [de]
+	inc de
+	push bc
+	push de
+	push hl
 	ld [wNamedObjectIndex], a
 	call GetMonName
-	hlcoord 2, 6
+	pop hl
+	push hl
 	call PlaceString
-	ld a, [wPrize3]
-	ld [wNamedObjectIndex], a
-	call GetMonName
-	hlcoord 2, 8
-	call PlaceString
+	ld a, [wNamedObjectIndex]
+	call GetPrizeMonLevel
+	ld d, h
+	ld e, l ; point at the same level byte used when giving the prize
+	pop hl
+	push hl
+	ld bc, 11
+	add hl, bc
+	ld [hl], '<LV>'
+	inc hl
+	lb bc, LEFT_ALIGN | 1, 3
+	call PrintNumber
+	pop hl
+	ld bc, 2 * SCREEN_WIDTH
+	add hl, bc
+	pop de
+	pop bc
+	dec b
+	jr nz, .monRow
 .putNoThanksText
 	hlcoord 2, 10
 	ld de, NoThanksText
@@ -228,6 +246,7 @@ HandlePrizeChoice:
 	ld [wCurPartySpecies], a
 	push af
 	call GetPrizeMonLevel
+	ld [wCurEnemyLevel], a
 	ld c, a
 	pop af
 	ld b, a
@@ -290,7 +309,7 @@ OhFineThenText:
 	text_end
 
 GetPrizeMonLevel:
-	ld a, [wCurPartySpecies]
+; A = species. Return its level in A and the level byte’s address in HL.
 	ld b, a
 	ld hl, PrizeMonLevelDictionary
 .loop
@@ -301,7 +320,6 @@ GetPrizeMonLevel:
 	jr .loop
 .matchFound
 	ld a, [hl]
-	ld [wCurEnemyLevel], a
 	ret
 
 INCLUDE "data/events/prize_mon_levels.asm"

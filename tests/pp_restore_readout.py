@@ -20,7 +20,7 @@ def text_on_screen(game, *words):
 
 
 def readout(game):
-    row = game.visible_text().splitlines()[15]
+    row = game.visible_text().splitlines()[16]
     match = re.search(r"PP\s*(\d+)\s+(\d+)", row)
     return tuple(int(value) for value in match.groups()) if match else None
 
@@ -46,6 +46,10 @@ def open_party_items(game, target, expected=ROWS[0]):
     choose_party_member(game, target)
     game.wait(lambda: readout(game) == expected, accept=True)
     assert game.get("wWhichPokemon") == target
+    question = "Raise max PP for" if game.get("wPPRestoreItem") == PP_UP else "Restore PP for"
+    rows = game.visible_text().splitlines()
+    assert rows[14].strip() == question and not rows[15].strip(), rows[14:17]
+    assert "BASE" not in rows[16], rows[16]
     game.tick(12)
 
 

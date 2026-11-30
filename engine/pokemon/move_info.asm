@@ -113,6 +113,11 @@ SelectReplacementInfoMove:
 
 HandleItemMoveInfoInput::
 	ld a, [wListMenuID]
+	cp PCRELEASELISTMENU
+	jr nz, .item
+	ld a, 5
+	jr HandleListInfoInput
+.item
 	cp ITEMLISTMENU
 	jr z, .inspectable
 	cp PRICEDITEMLISTMENU
@@ -188,6 +193,8 @@ DrawMoveInfoCursorHint::
 	ld a, [wMoveInfoHint]
 	cp 1
 	jp z, DrawMachineListHint
+	cp 5
+	jr z, .release
 	cp 4
 	jr z, .drink
 	cp 2
@@ -195,6 +202,14 @@ DrawMoveInfoCursorHint::
 	hlcoord 1, 15
 	ld de, MoveInfoStartText
 	jp PlaceString
+
+.release
+	call ReleaseListCursorIndex
+	ret nc
+	hlcoord 1, 16
+	ld de, .statsHint
+	jp PlaceString
+.statsHint db "START:STATS@"
 
 .drink
 	ld a, [wCurrentMenuItem]
@@ -238,6 +253,29 @@ InspectPrizeMove:
 	ret nc
 	ld b, INFO_BROWSE_PRIZE
 	jr InspectMachineMove
+
+HandleListStart::
+; A release preview returns the highlighted box index to the PC. Item INFO
+; handles its own return to the open list.
+	ld a, [wListMenuID]
+	cp PCRELEASELISTMENU
+	jr z, .release
+	call InspectListedMove
+	and a
+	ret
+.release
+	call ReleaseListCursorIndex
+	ret nc ; CANCEL has no STATS
+	ld [wWhichPokemon], a
+	ret
+
+ReleaseListCursorIndex:
+	ld a, [wCurrentMenuItem]
+	ld hl, wListScrollOffset
+	add [hl]
+	ld hl, wListCount
+	cp [hl]
+	ret
 
 InspectListedMove::
 	call FindListedInfoItem
@@ -650,7 +688,7 @@ DrawMoveInfo:
 	call DrawMoveInfoTraitLabel
 	call DrawMoveInfoPower
 	call DrawMoveInfoAccuracy
-	call DrawMoveInfoPP
+	call DrawPanelPP
 	ld de, MoveInfoEffectText
 	jr .controls
 .effect
@@ -854,11 +892,12 @@ DrawPPRestoreTargetInfo:
 	ld a, c
 	ld [wMoveInfoPP], a
 	call ReadMoveInfoData
-	hlcoord 1, 15
+	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
 	ld a, ' '
 	call FillMemory
-	call DrawMoveInfoPP
+	hlcoord 1, 16
+	call DrawKnownPPFraction
 	jp Delay3
 
 DrawMoveInfoPower:
@@ -915,33 +954,76 @@ DrawMoveInfoAccuracy:
 	ld de, MoveInfoNoCheckText
 	jp PlaceString
 
-DrawMoveInfoPP:
-	hlcoord 1, 15
-DrawMoveInfoPPAt:
+DrawFightHoverPP:
+	ld a, [wCurrentMenuItem]
+	dec a
+	ld e, a
+	call IsBorrowedBattleMove
+	jr z, .ordinary
+; The hover box is nine tiles wide. A borrowed slot has only a current balance.
+	hlcoord 1, 11
 	ld de, MoveInfoPPText
+	call PlaceString
+	hlcoord 4, 11
+	ld de, wBattleMenuCurrentPP
+	lb bc, 1, 2
+	jp PrintNumber
+.ordinary
+	hlcoord 7, 11
+	ld [hl], '/'
+	hlcoord 5, 11
+	ld de, wBattleMenuCurrentPP
+	lb bc, 1, 2
+	call PrintNumber
+	hlcoord 8, 11
+	ld de, wMaxPP
+	lb bc, 1, 2
+	jp PrintNumber
+
+; E = active move slot. NZ for Transform or a move borrowed in place of a party move.
+IsBorrowedBattleMove:
+	ld a, [wPlayerBattleStatus3]
+	bit TRANSFORMED, a
+	ret nz
+	ld a, [wPlayerMonNumber]
+	ld hl, wPartyMon1Moves
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, wBattleMonMoves
+	add hl, de
+	cp [hl]
+	ret
+
+DrawPanelPP:
+	ld a, [wMoveInfoBrowse]
+	cp INFO_BROWSE_FIGHT
+	jr nz, .ordinary
+	ld a, [wMoveInfoSlot]
+	ld e, a
+	call IsBorrowedBattleMove
+	jr z, .ordinary
+	hlcoord 1, 15
+	ld de, .leftText
 	call PlaceString
 	ld h, b
 	ld l, c
-	inc hl
+	jp PrintInfoCurrentPP
+.leftText db "PP LEFT @"
+.ordinary
+	hlcoord 1, 15
+DrawMoveInfoPPAt:
 	ld a, [wMoveInfoPP]
 	cp INFO_UNKNOWN_PP
 	jr nz, .known
+	call DrawPPLabel
 	ld de, wMoveInfoData + MOVE_PP
 	lb bc, 1, 2
 	jp PrintNumber
 .known
-	and PP_MASK
-	ld [wMoveInfoNumber], a
-	ld de, wMoveInfoNumber
-	lb bc, 1, 2
-	call PrintNumber
-	ld a, '/'
-	ld [hli], a
-	call CalculateMoveInfoMaxPP
-	ld [wMoveInfoNumber], a
-	ld de, wMoveInfoNumber
-	lb bc, 1, 2
-	call PrintNumber
+	call DrawKnownPPFraction
 	inc hl
 	ld de, MoveInfoBasePPText
 	call PlaceString
@@ -949,6 +1031,33 @@ DrawMoveInfoPPAt:
 	ld l, c
 	inc hl
 	ld de, wMoveInfoData + MOVE_PP
+	lb bc, 1, 2
+	jp PrintNumber
+
+DrawKnownPPFraction:
+	call DrawPPLabel
+	call PrintInfoCurrentPP
+	ld a, '/'
+	ld [hli], a
+	call CalculateMoveInfoMaxPP
+	ld [wMoveInfoNumber], a
+	ld de, wMoveInfoNumber
+	lb bc, 1, 2
+	jp PrintNumber
+
+DrawPPLabel:
+	ld de, MoveInfoPPText
+	call PlaceString
+	ld h, b
+	ld l, c
+	inc hl
+	ret
+
+PrintInfoCurrentPP:
+	ld a, [wMoveInfoPP]
+	and PP_MASK
+	ld [wMoveInfoNumber], a
+	ld de, wMoveInfoNumber
 	lb bc, 1, 2
 	jp PrintNumber
 

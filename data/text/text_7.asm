@@ -42,6 +42,16 @@ _IsItOKToTossItemText::
 	text "?"
 	prompt
 
+_ConfirmTossTMText::
+	text_ram wStringBuffer
+	text " @"
+	text_ram wMoveInfoName
+	text_start
+	line "Toss ×@"
+	text_decimal wItemQuantity, 1, 2
+	text "?"
+	prompt
+
 _TooImportantToTossText::
 	text "That's too impor-"
 	line "tant to toss!"

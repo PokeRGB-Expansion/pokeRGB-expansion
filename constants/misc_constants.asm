@@ -13,3 +13,6 @@ DEF NO_INPUT EQU 0
 
 ; SGB command MLT_REQ can be used to detect SGB hardware
 DEF JOYP_SGB_MLT_REQ EQU %00000011
+
+; A new adventure was started while a valid older save was on the cartridge.
+DEF SAVE_FILE_PREVIOUS_ADVENTURE EQU 3

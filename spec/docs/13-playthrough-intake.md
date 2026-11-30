@@ -44,7 +44,9 @@ Check the aide’s full-Bag retry and single reward, repeated refusals in the Ba
 
 ## PN-002 — Register an item to SELECT
 
-In both presets, choose REGISTER on the Bicycle, Old Rod, Good Rod or Super Rod in the Bag. Press SELECT in the field to use it. Registering a different item replaces the previous choice. CLEAR removes the shortcut. The save holds the item ID so reordering the Bag keeps the choice. The shortcut checks possession on each use. A deposited item is unavailable until withdrawn.
+In both presets, choose REGISTER on the Town Map, Bicycle, Old Rod, Good Rod or Super Rod in the Bag. Press SELECT in the field to use it. Registering a different item replaces the previous choice. CLEAR removes the shortcut. The save holds the item ID so reordering the Bag keeps the choice. The shortcut checks possession on each use. A deposited item is unavailable until withdrawn.
+
+The Town Map keeps its Bag slot and the usual USE action. FireRed also treats it as a registrable key item. This lets the player choose one-button access without adding a permanent Start-menu row. [FireRed item data](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/items.json#L5838-L5848)
 
 The Bicycle keeps the usual map, surfing and forced-riding checks. A rod uses its own fishing routine, including its shore, bite, species and level rules. Retail SELECT already reorders items in the Bag. The field shortcut only handles a fresh press when the player controls the character. A talk or scripted action keeps its usual input. [Original inputs](../research/evidence.md#e69) · [Field input](../../engine/overworld/registered_item.asm)
 
@@ -122,7 +124,7 @@ In both presets, press A at a valid target and confirm Cut, Surf or Strength. A 
 
 **Acceptance:** check nicknames that hide the species, duplicate nicknames, first/last entries, scrolled lists, repeated A input at prompt entry, B/No, and explicit Yes. Refusal changes no records or counts; confirmation releases exactly the identified Pokémon once. Check text width and ordinary shop/healing prompt defaults. A release must not use a stale index left by STATS navigation.
 
-**Delivery:** The release prompt shows the Pokémon’s nickname and species and starts on No. [Cartridge checks](../../tests/menu_returns.py)
+**Delivery:** START from the release list opens STATS. B returns to the exact individual inspected. The release prompt shows the Pokémon’s nickname and species and starts on No. [Cartridge checks](../../tests/menu_returns.py)
 
 <a id="pn-008"></a>
 

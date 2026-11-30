@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from cartridge_smoke import Game
-from field_shortcuts import open_party_move, setup_party
+from field_shortcuts import open_party_move, setup_party, shows
 from route_cut_tree import walk_until
 
 
@@ -52,9 +52,9 @@ def check_options(game, *, cave=False, basement=False, flash=False):
     assert palette() == field_palette
 
 
-def check_town_map(game, map_id, width, button, names):
+def check_town_map(game, map_id, width, button, names, *, last_map=None):
     game.new_game()
-    game.enter_map(map_id, width, 8, 8)
+    game.enter_map(map_id, width, 6, 5, last_map=last_map)
     game.put("wNumBagItems", (1, TOWN_MAP, 1, 0xff))
     game.press(START)
     game.wait(lambda: "OPTION" in game.visible_text())
@@ -77,7 +77,56 @@ def check_town_map(game, map_id, width, button, names):
         assert game.get_bytes("wShadowOAMBackupSprite04", 2) != previous_pin
         game.tick(25)
     game.press(B)
-    game.wait(lambda: not game.get("hJoy7"))
+    shows(game, "TOWN MAP", "CANCEL")  # Bag USE returns to the item list.
+
+
+def check_registered_map(game):
+    game.new_game()
+    game.put("wNumBagItems", (2, TOWN_MAP, 1, BICYCLE, 1, 0xff))
+    game.put("wRegisteredItemTag", (0xd6, BICYCLE))
+    game.enter_map(6, 25, 8, 8)
+    game.press(START)
+    shows(game, "ITEM", "OPTION")
+    game.press(DOWN)
+    game.tick(16)
+    game.press(A)
+    shows(game, "TOWN MAP", "BICYCLE")
+    assert game.visible_text().splitlines()[7].strip() == "SELECT"
+    game.press(A)
+    shows(game, "REGISTER")
+    game.press(DOWN)
+    game.tick(16)
+    game.press(A)
+    game.wait(lambda: game.visible_text().splitlines()[5].strip() == "SELECT")
+    assert "SELECT" not in game.visible_text().splitlines()[7]
+    game.tick(24)
+    game.press(B)
+    shows(game, "OPTION")
+    game.press(B)
+    game.tick(60)
+    position = (game.get("wCurMap"), game.get("wXCoord"), game.get("wYCoord"))
+    game.press(6)
+    shows(game, "CELADON CITY")
+    game.tick(65)
+    game.press(DOWN)
+    shows(game, "ROUTE 7")
+    game.press(B)
+    game.tick(90)
+    assert (game.get("wCurMap"), game.get("wXCoord"), game.get("wYCoord")) == position
+    assert "TOWN MAP" not in game.visible_text()
+    assert game.get_bytes("wNumBagItems", 6) == bytes((2, TOWN_MAP, 1, BICYCLE, 1, 0xff))
+    game.press(START)
+    shows(game, "OPTION")
+    game.press(B)
+    game.tick(60)
+
+    # Put the registered map in the item PC and leave just the Bicycle in the Bag.
+    game.put("wNumBoxItems", (1, TOWN_MAP, 1, 0xff))
+    game.put("wNumBagItems", (1, BICYCLE, 1, 0xff))
+    game.press(6)
+    game.tick(100)
+    assert not game.get("hJoy7") and "CELADON CITY" not in game.visible_text()
+    assert game.get("wRegisteredItem") == TOWN_MAP
 
 
 def check_gate(game, gate, route, top_row, row, *, bike, held, core):
@@ -139,10 +188,16 @@ def main():
                 check_options(game, **location)
         for map_id, width, button, labels in (
             (ROUTE_1, 10, UP, ("ROUTE 1", "VIRIDIAN CITY", "ROUTE 2")),
+            (0x06, 25, UP, ("CELADON CITY", "SAFFRON CITY")),
+            (0x06, 25, DOWN, ("CELADON CITY", "ROUTE 7")),
+            (0x7b, 10, DOWN, ("CELADON CITY", "ROUTE 7")),  # Celadon Mart
+            (0x7e, 10, UP, ("CELADON CITY", "SAFFRON CITY")),  # another floor
             (POWER_PLANT, 20, DOWN, ("POWER PLANT", "INDIGO PLATEAU", "VICTORY ROAD")),
         ):
             with Game(*fixture) as game:
                 check_town_map(game, map_id, width, button, labels)
+        with Game(*fixture) as game:
+            check_registered_map(game)
         for gate, route, top in ((0xba, 0x1b, 7), (0xbe, 0x1d, 3)):
             cases = [(top, False, True), (top, True, True)]
             if color == "red":

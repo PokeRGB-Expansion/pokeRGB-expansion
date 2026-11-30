@@ -1,5 +1,10 @@
 HallOfFamePC:
 	farcall AnimateHallOfFame
+	push af ; keep the save decision through the credits
+	call .showCredits
+	pop af
+	ret
+.showCredits
 	call ClearScreen
 	ld c, 100
 	call DelayFrames

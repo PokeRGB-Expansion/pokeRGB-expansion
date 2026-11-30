@@ -124,6 +124,10 @@ def setup_player(game, name, species, nickname, player_id, second_move, second_p
     game.put("wPartyMon1Nick", name_bytes(nickname))
     game.put("wOptions", (0x81,))
 
+    face_receptionist(game)
+
+
+def face_receptionist(game):
     # Place the test player directly in front of the Viridian receptionist.
     # The normal map loader, NPC, save prompt and room entry all run afterward.
     x, y, width = 11, 3, 7
@@ -152,7 +156,7 @@ def has_text(game, text):
     return text.casefold() in game.visible_text().casefold()
 
 
-def choose_room(cable, room):
+def open_reception_save(cable):
     first, second = cable.players
     cable.press(A, first)
     cable.wait(lambda: has_text(first, "Cable Club"), "the first receptionist's greeting")
@@ -170,6 +174,11 @@ def choose_room(cable, room):
     for game in cable.players:
         cable.wait(lambda: has_text(game, "YES") and has_text(game, "NO"),
                    "the save choice", advance=(game,))
+
+
+def choose_room(cable, room):
+    first, second = cable.players
+    open_reception_save(cable)
     cable.press(A, first, second)
     cable.wait(lambda: all(has_text(game, "TRADE CENTER") and has_text(game, "COLOSSEUM")
                            for game in cable.players), "the two room choices")

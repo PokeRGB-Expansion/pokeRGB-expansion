@@ -68,6 +68,8 @@ IsCurrentItemRegistered:
 IsCurrentFieldItemRegistrable::
 	ld a, [wCurItem]
 IsRegistrableFieldItem:
+	cp TOWN_MAP
+	jr z, .allowed
 	cp BICYCLE
 	jr z, .allowed
 	cp OLD_ROD

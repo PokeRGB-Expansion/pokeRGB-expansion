@@ -40,7 +40,7 @@ CableClubNPC::
 	ld a, [wLinkTimeoutCounter]
 	dec a
 	ld [wLinkTimeoutCounter], a
-	jr z, .failedToEstablishConnection
+	jp z, .failedToEstablishConnection
 	ld a, ESTABLISH_CONNECTION_WITH_INTERNAL_CLOCK
 	ldh [rSB], a
 	ld a, SC_START | SC_INTERNAL
@@ -58,11 +58,13 @@ CableClubNPC::
 	xor a
 	ld [wMenuJoypadPollCount], a
 	call YesNoChoice
-	ld a, $1
-	ld [wMenuJoypadPollCount], a
 	ld a, [wCurrentMenuItem]
 	and a
 	jr nz, .choseNo
+	farcall ConfirmSaveReplacement
+	jr nz, .choseNo
+	ld a, 1
+	ld [wMenuJoypadPollCount], a
 	vc_hook Wireless_TryQuickSave_block_input
 	callfar SaveGameData
 	call WaitForSoundToFinish

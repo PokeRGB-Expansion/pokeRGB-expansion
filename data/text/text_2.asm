@@ -1600,8 +1600,7 @@ _CantTakeMonText::
 	prompt
 
 _ReleaseWhichMonText::
-	text "Release which"
-	line "#MON?"
+	text "Release which <PKMN>?"
 	done
 
 _OnceReleasedText::

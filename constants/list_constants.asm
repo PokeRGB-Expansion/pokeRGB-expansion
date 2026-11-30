@@ -6,6 +6,10 @@
 	const ITEMLISTMENU       ; $03 ; Start menu Item menu / Pokemart sell menu
 	const SPECIALLISTMENU    ; $04 ; list of special "items" e.g. floor list in elevators / list of badges
 
+; The release list is a Pokémon list with a second selection action on START.
+DEF LIST_START_STATS EQU $80
+DEF PCRELEASELISTMENU EQU PCPOKEMONLISTMENU | LIST_START_STATS
+
 ; NamePointers indexes (see home/names2.asm)
 	const_def 1
 	const MONSTER_NAME  ; 1

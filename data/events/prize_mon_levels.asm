@@ -17,3 +17,4 @@ IF DEF(_BLUE)
 	db DRATINI,  24
 	db PORYGON,  18
 ENDC
+.end

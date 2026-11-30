@@ -6,6 +6,7 @@ from pathlib import Path
 from adventure_checkpoints import advance_text_until, set_event
 from battle_stats_return import battle_ready, start_battle
 from cartridge_smoke import Game, seed_party
+from cgb_compatibility import start_menu_row
 from field_shortcuts import RIGHT, LEFT, UP, DOWN, A, B, SELECT, START, shore, shows
 from pc_browsing import name_bytes, stock_pc
 from sprite_storage import direct_access
@@ -59,6 +60,58 @@ def check_battle_party(game):
     assert game.get_bytes("wPartySpecies", 7) == species
     game.press(B)
     game.wait(lambda: battle_ready(game))
+
+
+def check_tm_toss(game, pc, *, machine=0xe2, number="TM26", move="EARTHQUAKE"):
+    game.new_game()
+    # Keep the first row and its quantity intact while tossing from the second row.
+    inventory = "wNumBoxItems" if pc else "wNumBagItems"
+    original = bytes((2, 0x14, 2, machine, 12, 0xff))
+    game.put(inventory, original)
+    seed_party(game)
+    if pc:
+        game.enter_map(0x29, 7, 13, 4)  # Viridian Pokémon Center PC.
+        game.put("wSpritePlayerStateData1FacingDirection", (4,))
+        game.press(A)
+        shows(game, "LOG OFF", accept=True)
+        game.press(DOWN)
+        game.tick(12)
+        game.press(A)
+        shows(game, "TOSS ITEM", accept=True)
+        for _ in range(2):
+            game.press(DOWN)
+            game.tick(12)
+        game.press(A)
+    else:
+        start_menu_row(game, 1)  # Before receiving the Pokédex, ITEM is row 1.
+    shows(game, "POTION", number, accept=pc)
+    game.press(DOWN)
+    shows(game, number, move, "START INFO")
+    for confirm in (False, True):
+        game.press(A)
+        if not pc:
+            shows(game, "TOSS")
+            game.press(DOWN)
+            game.tick(12)
+            game.press(A)
+        game.wait(lambda: game.get("wItemQuantity") == 1 and " 01" in game.visible_text(), accept=pc)
+        game.tick(12)
+        game.press(RIGHT)
+        game.wait(lambda: game.get("wItemQuantity") == 11)
+        game.press(A)
+        shows(game, "YES", "NO", "Toss", accept=True)
+        rows = game.visible_text().splitlines()
+        assert rows[14].split() == [number, *move.split()], rows[14:17]
+        assert rows[16].split() == ["Toss", "11"], rows[14:17]
+        assert game.get("wCurrentMenuItem") == 1
+        if confirm:
+            game.press(UP)
+            game.tick(12)
+        game.press(A)
+        expected = original[:4] + bytes((1, 0xff)) if confirm else original
+        game.wait(lambda: game.get_bytes(inventory, 6) == expected and move in game.visible_text()
+                  and "YES" not in game.visible_text(), accept=confirm)
+        game.tick(12)
 
 
 def check_toss(game, pc, boundaries=False):
@@ -251,7 +304,7 @@ def main():
     args = parser.parse_args()
     for color in ("red", "blue", "green"):
         rom = args.directory / f"poke{color}.gbc"
-        for check in (check_party, lambda game: check_toss(game, False),
+        for check in (lambda game: check_tm_toss(game, False), lambda game: check_tm_toss(game, True), check_party, lambda game: check_toss(game, False),
                       lambda game: check_toss(game, True), check_dex, check_rod_off_water):
             with Game(args.sameboy, args.boot, rom) as game:
                 check(game)

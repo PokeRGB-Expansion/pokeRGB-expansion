@@ -199,6 +199,13 @@ DoBuySellQuitMenu:
 	scf
 	ret
 
+YesNoChoiceDefaultNo::
+	call SaveScreenTilesToBuffer1
+	call InitYesNoTextBoxParameters
+	ld a, 1 << BIT_SECOND_MENU_OPTION_DEFAULT
+	ld [wTwoOptionMenuID], a
+	jp DisplayYesNoChoice
+
 ; displays a menu with two options to choose from
 ; b = Y of upper left corner of text region
 ; c = X of upper left corner of text region

@@ -1430,7 +1430,8 @@ wSubAnimFrameDelay:: db
 wSubAnimCounter:: db
 
 ; 1 = no save file or save file is corrupted
-; 2 = save file exists and no corruption has been detected
+; 2 = valid save file
+; 3 = new adventure started over a valid save file
 wSaveFileStatus:: db
 
 ; number of tiles in current battle animation frame block
