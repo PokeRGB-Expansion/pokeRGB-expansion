@@ -97,7 +97,7 @@ def check_move_scores(game, minimal):
         (AGILITY, POISON, 1, (8 if minimal else 9, 10)),
         (AGILITY, NORMAL, 0, (10, 10)),
         (CONFUSION, POISON, 0, (9, 10)),
-        (NIGHT_SHADE, GHOST, 0, (9, 11)),  # Fixed damage, zero base power.
+        (NIGHT_SHADE, GHOST, 0, (9 if minimal else 10, 11)),  # Fixed damage, zero listed power.
         (THUNDER_WAVE, GROUND, 0, (11, 10)),  # Immunity still discourages use.
     ):
         game.put("wEnemyMonMoves", (move, TACKLE, 0, 0))
