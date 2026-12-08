@@ -109,7 +109,7 @@ DexRatingsTable:
 	dbw 130, DexRatingText_Own120To129
 	dbw 140, DexRatingText_Own130To139
 	dbw DEX_COMPLETE_RATING, DexRatingText_Own140To149
-	dbw MAX(NUM_POKEMON, DEX_COMPLETE_RATING) + 1, DexRatingText_Own150To151
+	dbw $ff, DexRatingText_Own150To151
 
 DexRatingText_Own0To9:
 	text_far _DexRatingText_Own0To9
