@@ -89,6 +89,13 @@ def check(game, minimal, custom):
             before = game.get_bytes("wPokedexOwned", 19)
             check_screen(game, *arguments)
             assert game.get_bytes("wPokedexOwned", 19) == before
+    if not custom:
+        # The Hall of Fame copies Oak's rating to its own player summary.
+        restore(game, start)
+        seed_collection(game, (KANTO - {150}) | {MEW})
+        game.invoke("HoFDisplayPlayerStats")
+        read_page(game, "Seen", "151", "Owned", "150")
+        read_page(game, "entirely complete" if minimal else "authority now")
 
 
 def main():
