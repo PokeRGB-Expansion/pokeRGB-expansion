@@ -63,6 +63,12 @@ When scoring a resisted move, the AI looks through its own move list for a bette
 
 **Core should skip the slot being scored when looking for an alternative.** Psywave can still qualify as an alternative to Psybeam. A lone Psywave cannot disqualify itself. Check one move, duplicate IDs in distinct slots, a genuine second special-damage move, Fly, Super Fang, neutral targets and the normal trainer decision after scoring. Keep the existing neutral-value convention. CooltrainerF's unused chance comparison precedes both healing and switching. Restoring a return there would alter both choices, and the desired policy for each lacks the same evidence. Keep that behavior in Core. [Neutral-value investigation](evidence.md#e126) · [CooltrainerF routine](https://github.com/pret/pokered/blob/ba9c0568f64ae602fadda577a08c66639f93082a/engine/battle/trainer_ai.asm#L344-L355)
 
+### Agility against a Psychic-weak opponent
+
+In Lance’s battle, Nidoking’s Poison type used to make Dragonair favor Agility over Slam, Dragon Rage and Hyper Beam. Agility raises the user’s Speed regardless of the opposing Pokémon’s type. Core now applies the super-effective bonus only to damaging moves. Night Shade and Bide use special damage rules despite having zero listed power. The check uses the move's power and effect so it also applies to edited moves.
+
+In the [trainer battle test](../../tests/ai_status_matchup.py), a seeded Nidoking defeats Lance’s Gyarados with Thunderbolt, then uses Leer against his first Dragonair. Minimal’s Dragonair chooses Agility for four consecutive turns, including at maximum Speed. Replaying the same decision in Core with different button timing allows both Agility and a damaging attack. Minimal preserves the cartridge scoring. Core keeps the separate setup preference and existing resistance and immunity checks.
+
 ## Damage, multi-turn moves and link play beyond the catalog
 
 | Topic | Core decision and test boundary |

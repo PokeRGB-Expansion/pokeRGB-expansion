@@ -135,6 +135,7 @@ def main():
 
     for test in (
         "cartridge_smoke", "critical_hits", "battle_fixes", "battle_turn_state", "status_medicine",
+        "ai_status_matchup",
         "acid_armor", "battle_stats_return", "pp_restore_readout", "pokedex_capture_return", "bicycle_shortcut", "bicycle_fall",
         "bike_shop_sign", "npc_entry_position", "item_safety", "storage_counts", "shop_carry_count",
         "sprite_storage", "map_signs", "presentation_events", "adventure_checkpoints",

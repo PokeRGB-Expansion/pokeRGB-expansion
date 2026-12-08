@@ -9,6 +9,7 @@ Choose **Minimal** for the original Red/Blue battle and team-building rules with
 | Damage feedback on two-type targets | Both | The message and sound account for both types. If one weakness and one resistance cancel out, you get neutral feedback. The original game could announce only one of the two. |
 | Focus Energy and Dire Hit | Core | Both raise the user’s critical-hit chance. The original calculation can lower it. Ordinary critical hits keep their Gen 1 rules. |
 | Blaine’s Super Potion | Core | At full HP, Blaine takes his normal action and keeps the potion use. |
+| Trainer move choices | Core | Agility raises the user’s Speed. A trainer can still choose it, but facing a Pokémon weak to Psychic gives it no extra preference. Minimal keeps the original preference. |
 | Gust and Ghost attacks | Core | Gust is Flying. Lick deals double damage against a pure Psychic type. Night Shade still deals damage equal to the user’s level. Minimal retains Normal Gust and the original type chart. [Evidence](../research/core-rule-precedents.md) |
 | Disable and Struggle | Core | If all usable moves are out of PP and the only move with PP is disabled, the Pokémon uses Struggle. PP Ups cannot make an empty move selectable. |
 | Thunder and Soul Badges | Core | Thunder boosts Speed and Soul boosts Defense, matching the Gym Leaders’ dialogue. The size of the boosts and the original badge-stacking rules still apply. |

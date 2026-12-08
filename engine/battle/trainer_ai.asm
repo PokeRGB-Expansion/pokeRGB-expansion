@@ -185,7 +185,7 @@ AIMoveChoiceModification2:
 	dec [hl] ; slightly encourage this move
 	jr .nextMove
 
-; encourages moves that are effective against the player's mon (even if non-damaging).
+; Encourage super-effective moves. Minimal also gives this bonus to status moves.
 ; discourage damaging moves that are ineffective or not very effective against the player's mon,
 ; unless there's no damaging move that deals at least neutral damage
 AIMoveChoiceModification3:
@@ -212,6 +212,18 @@ AIMoveChoiceModification3:
 	cp $10
 	jr z, .nextMove
 	jr c, .notEffectiveMove
+IF DEF(_POKERGB_CORE)
+	ld a, [wEnemyMovePower]
+	and a
+	jr nz, .encourage
+	; Night Shade and Bide can deal damage with zero base power.
+	ld a, [wEnemyMoveEffect]
+	cp SPECIAL_DAMAGE_EFFECT
+	jr z, .encourage
+	cp BIDE_EFFECT
+	jr nz, .nextMove
+.encourage
+ENDC
 	dec [hl] ; slightly encourage this move
 	jr .nextMove
 .notEffectiveMove ; discourages non-effective moves if better moves are available
