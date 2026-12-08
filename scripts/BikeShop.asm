@@ -20,12 +20,19 @@ BikeShopClerkText:
 	jr z, .dontHaveVoucher
 	ld hl, BikeShopClerkOhThatsAVoucherText
 	call PrintText
+IF DEF(_POKERGB_CORE)
+	lb de, BIKE_VOUCHER, BICYCLE
+	farcall TradeOneBagItem
+ELSE
 	lb bc, BICYCLE, 1
 	call GiveItem
+ENDC
 	jr nc, .BagFull
+IF !DEF(_POKERGB_CORE)
 	ld a, BIKE_VOUCHER
 	ldh [hItemToRemoveID], a
 	farcall RemoveItemByID
+ENDC
 	SetEvent EVENT_GOT_BICYCLE
 	ld hl, BikeShopExchangedVoucherText
 	call PrintText

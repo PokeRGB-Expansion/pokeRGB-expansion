@@ -9,11 +9,15 @@ DisplayDexRating:
 	call CountSetBits
 	ld a, [wNumSetBits]
 	ldh [hDexRatingNumMonsOwned], a
+IF DEF(_POKERGB_CORE)
+	call GetDexRatingScore
+ENDC
+	ld d, a
 	ld hl, DexRatingsTable
 .findRating
 	ld a, [hli]
 	ld b, a
-	ldh a, [hDexRatingNumMonsOwned]
+	ld a, d
 	cp b
 	jr c, .foundRating
 	inc hl
@@ -25,11 +29,13 @@ DisplayDexRating:
 	ld l, a ; load text pointer into hl
 	CheckAndResetEventA EVENT_HALL_OF_FAME_DEX_RATING
 	jr nz, .hallOfFame
+	push de
 	push hl
 	ld hl, DexCompletionText
 	call PrintText
 	pop hl
 	call PrintText
+	pop de
 	farcall PlayPokedexRatingSfx
 	jp WaitForTextScrollButtonPress
 .hallOfFame
@@ -55,6 +61,38 @@ DexCompletionText:
 	text_far _DexCompletionText
 	text_end
 
+IF DEF(_POKERGB_CORE)
+GetDexRatingScore:
+; The displayed total includes optional species. Only the final rating requires
+; every species listed in RequiredPokedexSpecies.
+	call CheckPokedexComplete
+	ld a, DEX_COMPLETE_RATING
+	ret z
+	ldh a, [hDexRatingNumMonsOwned]
+	cp DEX_COMPLETE_RATING
+	ret c
+	ld a, DEX_COMPLETE_RATING - 1
+	ret
+
+CheckPokedexComplete::
+; Return z if the player owns every required species.
+	ld hl, RequiredPokedexSpecies
+	ld de, wPokedexOwned
+	ld b, wPokedexOwnedEnd - wPokedexOwned
+.next
+	ld a, [de]
+	and [hl]
+	cp [hl]
+	ret nz
+	inc hl
+	inc de
+	dec b
+	jr nz, .next
+	ret
+
+INCLUDE "data/pokemon/dex_completion.asm"
+ENDC
+
 DexRatingsTable:
 	dbw 10, DexRatingText_Own0To9
 	dbw 20, DexRatingText_Own10To19
@@ -70,8 +108,8 @@ DexRatingsTable:
 	dbw 120, DexRatingText_Own110To119
 	dbw 130, DexRatingText_Own120To129
 	dbw 140, DexRatingText_Own130To139
-	dbw 150, DexRatingText_Own140To149
-	dbw NUM_POKEMON + 1, DexRatingText_Own150To151
+	dbw DEX_COMPLETE_RATING, DexRatingText_Own140To149
+	dbw MAX(NUM_POKEMON, DEX_COMPLETE_RATING) + 1, DexRatingText_Own150To151
 
 DexRatingText_Own0To9:
 	text_far _DexRatingText_Own0To9

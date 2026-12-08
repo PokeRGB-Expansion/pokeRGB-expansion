@@ -154,43 +154,10 @@ ENDC
 IF DEF(_POKERGB_CORE)
 
 .tradeDrink
-; Match the first stack, as RemoveItemByID does. A single drink can make
-; room for its reward. Otherwise deliver first, while the bag is intact.
 	ldh a, [hItemToRemoveID]
 	ld d, a
-	ld hl, wBagItems
-.findDrink
-	ld a, [hli]
-	cp $ff
-	jr z, .drinkMissing
-	cp d
-	jr z, .foundDrink
-	inc hl
-	jr .findDrink
-.foundDrink
-	ld a, [hl]
-	cp 1
-	jr z, .oneDrinkLeft
-	ldh a, [hItemToRemoveID]
-	push af
-	call GiveItem
-	pop bc
-	ret nc
-	ld a, b
-	ldh [hItemToRemoveID], a
-	call RemoveItemByIDBank12
-	scf
-	ret
-.oneDrinkLeft
-; The vacancy guarantees insertion in a valid inventory. No call between
-; removal and delivery can display text or save the bag.
-	push bc
-	call RemoveItemByIDBank12
-	pop bc
-	jp GiveItem
-.drinkMissing
-	and a
-	ret
+	ld e, b
+	farjp TradeOneBagItem
 ENDC
 
 RemoveItemByIDBank12:

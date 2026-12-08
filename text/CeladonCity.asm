@@ -93,9 +93,18 @@ _CeladonCityTrainerTips1Text::
 	line "the accuracy of"
 	cont "techniques!"
 
+IF DEF(_POKERGB_CORE)
 	para "DIRE HIT jacks up"
 	line "the likelihood of"
 	cont "critical hits!"
+ELSE
+	para "SILPH designed"
+	line "DIRE HIT to boost"
+	cont "critical-hit odds."
+
+	para "One small problem."
+	line "It lowers them!"
+ENDC
 
 	para "Get your items at"
 	line "CELADON DEPT."

@@ -1,3 +1,5 @@
+INCLUDE "audio/sfx/get_key_item.asm"
+
 SECTION "Sound Effect Headers 1", ROMX
 INCLUDE "audio/headers/sfxheaders1.asm"
 
@@ -419,6 +421,14 @@ INCLUDE "audio/sfx/caught_mon.asm"
 INCLUDE "audio/music/defeatedtrainer.asm"
 INCLUDE "audio/music/defeatedwildmon.asm"
 INCLUDE "audio/music/defeatedgymleader.asm"
+
+SFX_Get_Key_Item_2::
+	channel_count 3
+	channel 5, SFX_Get_Key_Item_2_Ch5
+	channel 6, SFX_Get_Key_Item_2_Ch6
+	channel 7, SFX_Get_Key_Item_2_Ch7
+
+key_item_fanfare 2
 
 
 SECTION "Music 3", ROMX

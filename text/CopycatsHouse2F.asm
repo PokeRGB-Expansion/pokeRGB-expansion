@@ -58,8 +58,8 @@ _CopycatsHouse2FCopycatTM31Explanation2Text::
 	done
 
 _CopycatsHouse2FCopycatTM31NoRoomText::
-	text "Don't you want"
-	line "this?@"
+	text "Your BAG is full!"
+	line "Make room first.@"
 	text_end
 
 _CopycatsHouse2FDoduoText::

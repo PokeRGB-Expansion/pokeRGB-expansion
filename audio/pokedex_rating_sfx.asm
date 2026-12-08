@@ -1,5 +1,5 @@
 PlayPokedexRatingSfx::
-	ldh a, [hDexRatingNumMonsOwned]
+	ld a, d ; Use the same rating as Oak's comment.
 	ld c, $0
 	ld hl, OwnedMonValues
 .getSfxPointer
@@ -33,4 +33,4 @@ PokedexRatingSfxPointers:
 	db SFX_GET_ITEM_2,     BANK(SFX_Get_Item2_1)
 
 OwnedMonValues:
-	db 10, 40, 60, 90, 120, 150, $ff
+	db 10, 40, 60, 90, 120, DEX_COMPLETE_RATING, $ff

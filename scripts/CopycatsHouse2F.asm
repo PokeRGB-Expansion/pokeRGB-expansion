@@ -24,14 +24,21 @@ CopycatsHouse2FCopycatText:
 	jr z, .done
 	ld hl, .TM31PreReceiveText
 	call PrintText
+IF DEF(_POKERGB_CORE)
+	lb de, POKE_DOLL, TM_MIMIC
+	farcall TradeOneBagItem
+ELSE
 	lb bc, TM_MIMIC, 1
 	call GiveItem
+ENDC
 	jr nc, .bag_full
 	ld hl, .ReceivedTM31Text
 	call PrintText
+IF !DEF(_POKERGB_CORE)
 	ld a, POKE_DOLL
 	ldh [hItemToRemoveID], a
 	farcall RemoveItemByID
+ENDC
 	SetEvent EVENT_GOT_TM31
 	jr .done
 .bag_full

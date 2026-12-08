@@ -1477,14 +1477,7 @@ Audio2_PlaySound::
 	jp .playSoundCommon
 
 .playSfx
-	ld l, a
-	ld e, a
-	ld h, 0
-	ld d, h
-	add hl, hl
-	add hl, de
-	ld de, SFX_Headers_2
-	add hl, de
+	call .GetSoundHeader
 	ld a, h
 	ld [wSfxHeaderPointer], a
 	ld a, l
@@ -1677,14 +1670,7 @@ Audio2_PlaySound::
 
 .playSoundCommon
 	ld a, [wSoundID]
-	ld l, a
-	ld e, a
-	ld h, 0
-	ld d, h
-	add hl, hl
-	add hl, de
-	ld de, SFX_Headers_2
-	add hl, de
+	call .GetSoundHeader
 	ld e, l
 	ld d, h
 	ld hl, wChannelCommandPointers
@@ -1768,6 +1754,23 @@ Audio2_PlaySound::
 	ld a, $77
 	ldh [rAUDVOL], a ; full volume
 .done
+	ret
+
+.GetSoundHeader
+	; The field key-item ID falls inside the two-channel Poké Ball header.
+	; A separate header lets both sounds play without changing the battle song.
+	ASSERT SFX_GET_KEY_ITEM == SFX_BALL_POOF + 1
+	cp SFX_GET_KEY_ITEM
+	ld hl, SFX_Get_Key_Item_2
+	ret z
+	ld l, a
+	ld e, a
+	ld h, 0
+	ld d, h
+	add hl, hl
+	add hl, de
+	ld de, SFX_Headers_2
+	add hl, de
 	ret
 
 Audio2_CryRet:

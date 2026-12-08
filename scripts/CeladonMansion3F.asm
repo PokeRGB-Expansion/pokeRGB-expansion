@@ -26,12 +26,17 @@ CeladonMansion3FWriterText:
 
 CeladonMansion3FGameDesignerText:
 	text_asm
+IF DEF(_POKERGB_CORE)
+	farcall CheckPokedexComplete
+	jr z, .completed_dex
+ELSE
 	ld hl, wPokedexOwned
 	ld b, wPokedexOwnedEnd - wPokedexOwned
 	call CountSetBits
 	ld a, [wNumSetBits]
 	cp NUM_POKEMON - 1 ; discount Mew
 	jr nc, .completed_dex
+ENDC
 	ld hl, .Text
 	jr .done
 .completed_dex

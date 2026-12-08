@@ -73,6 +73,18 @@ At the Celadon stone counter, press START on a stone and A to check your party. 
 
 START also shows what an ordinary supply does before you buy, use or withdraw it. For example, a Potion tells you how much HP it restores in the game you are playing. [Move and supply INFO](15-battle-information.md)
 
+## Trainer tips and badge sounds
+
+The BRN lesson on the Viridian school blackboard now names Attack. A burn cuts Attack and causes damage over time. Speed stays the same. FireRed also corrected the school lesson. In Minimal, the Trainer Tips sign outside the Celadon store says Silph meant Dire Hit to raise critical-hit odds, but it lowers them. The Silph joke is new dialogue. Core’s original advertisement agrees with the item’s corrected effect. [FireRed’s blackboard](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/ViridianCity_School/text.inc#L68-L72) · [Blackboard, sign and Bag checks](../../tests/trainer_hints.py)
+
+Misty, Sabrina and Blaine play the familiar key-item melody when they award their badges. All three Red/Blue scripts ask for that sound during the victory music. The original battle sound bank interprets the request as part of a Poké Ball sound. English Yellow drops Misty’s cue and keeps the other two requests. Both presets follow the English Red/Blue scripts here. [Badge sound checks](../../tests/badge_audio.py)
+
+## Item exchanges and the diploma
+
+Core lets you trade your last Poké Doll for TM31 or your Bike Voucher for a Bicycle with all 20 Bag slots occupied. If you have two dolls in one stack, handing over one keeps that slot occupied. The trade then needs space for the TM, which can include room in the first TM31 stack in your Bag. Minimal checks for room before taking payment, as Red/Blue did. In both presets a refused exchange leaves the item with you. Copycat now tells you when your Bag is full. [Exchange and retry checks](../../tests/bag_exchanges.py)
+
+In Core, own species #001–150 to receive the diploma from the designer in Celadon and Oak’s final congratulations. Mew counts toward the displayed total and Oak’s earlier milestones. It is optional for completion. If you own every species except Mewtwo, the display reads 150 owned and the diploma still waits for Mewtwo. Minimal keeps the original count of any 150 species. FireRed checks the first 150 individually. That supports Core’s choice without establishing the original team’s intent. Authors can change which species their Core game requires. [FireRed’s completion check](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/pokedex.c#L110-L121) · [Required species](../../data/pokemon/dex_completion.asm) · [Diploma and rating checks](../../tests/dex_completion.py)
+
 ## Hidden coins at the Game Corner
 
 The Coin Case holds 9,999 coins. In original Red and Blue, finding a hidden pile with the Coin Case credits what fits and marks the whole pile collected. The game reports the size of the pile. If the resulting balance is 9,999, it adds “Oops! Dropped some coins!” It tests the ending balance, so it can give that warning when every coin fit.

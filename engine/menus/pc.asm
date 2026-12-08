@@ -114,6 +114,48 @@ AccessedMyPCText:
 	text_far _AccessedMyPCText
 	text_end
 
+IF DEF(_POKERGB_CORE)
+TradeOneBagItem::
+; Exchange one payment (d) for one reward (e). Carry means success.
+; Use the same first payment stack that RemoveItemByID will consume.
+	ld hl, wBagItems
+.findPayment
+	ld a, [hli]
+	cp -1
+	jr z, .missing
+	cp d
+	jr z, .found
+	inc hl
+	jr .findPayment
+.found
+	ld a, d
+	ldh [hItemToRemoveID], a
+	ld b, e
+	ld c, 1
+	ld a, [hl]
+	cp 1
+	jr z, .lastInStack
+; The payment still occupies its slot. Give the reward only if it fits.
+	push de
+	call GiveItem
+	pop de
+	ret nc
+	ld a, d
+	ldh [hItemToRemoveID], a
+	call RemoveItemByID
+	scf
+	ret
+.lastInStack
+; Removing this stack guarantees space for one reward, even in a full Bag.
+	push bc
+	call RemoveItemByID
+	pop bc
+	jp GiveItem
+.missing
+	and a
+	ret
+ENDC
+
 ; removes one of the specified item ID [hItemToRemoveID] from bag (if existent)
 RemoveItemByID::
 	ld hl, wBagItems

@@ -238,7 +238,7 @@ CinnabarGymBlaineText:
 
 .ReceivedVolcanoBadgeText:
 	text_far _CinnabarGymBlaineReceivedVolcanoBadgeText
-	sound_get_key_item ; actually plays the second channel of SFX_BALL_POOF due to the wrong music bank being loaded
+	sound_get_key_item
 	text_waitbutton
 	text_end
 

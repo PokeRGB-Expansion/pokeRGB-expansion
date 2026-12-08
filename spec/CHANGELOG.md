@@ -1,5 +1,12 @@
 # Specification changelog
 
+## Game release 0.6.1
+
+- Core trainers no longer favor Agility because the opponent is weak to Psychic. The fix follows the listed-power check in Gold, Silver and Crystal. [Historical evidence and Lance battle test](research/foundation-audit.md#agility-against-a-psychic-weak-opponent)
+- Core lets the last Poké Doll or Bike Voucher free a Bag slot for its reward. The diploma and Oak’s final rating require the 150 non-Mew species. [Exchanges and the diploma](docs/16-game-changes.md#item-exchanges-and-the-diploma)
+- The Viridian school explains burns correctly in both presets. Minimal’s Celadon sign explains what Dire Hit does in that preset. Misty, Sabrina and Blaine play the key-item melody when awarding their badges in both presets. [Trainer tips and badge sounds](docs/16-game-changes.md#trainer-tips-and-badge-sounds)
+- Both presets check that hidden items and coins have matching collection flags when you build an edited map. [Moving a hidden pickup](research/tutorial-library.md#move-a-hidden-pickup)
+
 ## Game release 0.6.0
 
 - Both presets protect existing adventures at SAVE, Bill’s PC, the Cable Club and the Hall of Fame. RELEASE supports STATS, and in-game trades name the individual at the final confirmation. [Saving and trading](docs/16-game-changes.md#saving-releasing-and-trading)

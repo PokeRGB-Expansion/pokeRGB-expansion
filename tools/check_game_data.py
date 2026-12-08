@@ -1,4 +1,4 @@
-"""Check encounter species and rendered INFO text in a newly built game."""
+"""Check game data in a newly built game."""
 
 import argparse
 from pathlib import Path
@@ -75,6 +75,54 @@ def check_prizes(rom, dex):
                                  "in data/events/prize_mon_levels.asm.")
 
 
+def check_hidden_pickups(rom):
+    # A coordinate row's position is its bit number in the player's save.
+    tables = {rom.symbols["HiddenItems"]: "HiddenItemCoords",
+              rom.symbols["HiddenCoins"]: "HiddenCoinCoords"}
+    maps = rom.until("HiddenEventMaps", 0xff)[:-1]
+    pointers = rom.offset("HiddenEventPointers")
+    names = {rom.offset(label): label.removeprefix("HiddenEventsFor_")
+             for label in rom.symbols if label.startswith("HiddenEventsFor_")}
+    map_names = {}
+    events = {}
+
+    def location(key):
+        map_id, y, x = key
+        name = map_names.get(map_id, f"map ${map_id:02x}")
+        return f"{name} ({x}, {y})"
+
+    for index, map_id in enumerate(maps):
+        pos = read_pointer(rom, pointers + index * 2)
+        if map_id in map_names:
+            raise ValueError(f"{map_names[map_id]}: duplicate map in HiddenEventMaps.")
+        map_names[map_id] = names.get(pos, f"map ${map_id:02x}")
+        while rom.data[pos] != 0xff:
+            y, x, _, bank, lo, hi = rom.data[pos:pos + 6]
+            key = (map_id, y, x)
+            table = tables.get((bank, lo | hi << 8))
+            if table:
+                if key in events:
+                    raise ValueError(f"{location(key)}: two hidden pickups share this square.")
+                events[key] = table
+            pos += 6
+
+    for table in tables.values():
+        flags = set()
+        pos = rom.offset(table)
+        while rom.data[pos] != 0xff:
+            key = tuple(rom.data[pos:pos + 3])
+            if key in flags:
+                raise ValueError(f"{location(key)}: duplicate saved flag in {table}.")
+            flags.add(key)
+            pos += 3
+        for key, event_table in events.items():
+            if event_table == table and key not in flags:
+                raise ValueError(f"{location(key)}: hidden pickup needs a matching row in {table}.")
+        for key in sorted(flags):
+            if events.get(key) != table:
+                raise ValueError(f"{location(key)}: {table} row needs a matching hidden pickup.")
+
+
 def check_descriptions(rom, labels):
     descriptions = {rom.offset(name) for name in ("MoveInfoHighCritical", "MoveInfoPriority", "MoveInfoBothTraits")}
     for pos in range(rom.offset("MoveInfoDescriptions"), rom.offset("MoveInfoDescriptions.end"), 2):
@@ -113,6 +161,7 @@ def main():
         check_encounters(rom, labels, dex)
         check_prizes(rom, dex)
         check_descriptions(rom, labels)
+        check_hidden_pickups(rom)
     except ValueError as error:
         parser.exit(1, f"{args.game}: {error}\n")
 

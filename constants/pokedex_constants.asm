@@ -157,3 +157,4 @@
 	const DEX_MEW        ; 151
 
 DEF NUM_POKEMON EQU const_value - 1
+DEF DEX_COMPLETE_RATING EQU 150 ; Start of Oak's last rating tier.

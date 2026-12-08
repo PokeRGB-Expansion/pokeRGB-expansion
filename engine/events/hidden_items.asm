@@ -1,9 +1,10 @@
 HiddenItems:
 	ld hl, HiddenItemCoords
 	call FindHiddenItemOrCoinsIndex
+	cp -1 ; No saved flag for this square.
+	ret z
 	ld [wHiddenItemOrCoinsIndex], a
 	ld hl, wObtainedHiddenItemsFlags
-	ld a, [wHiddenItemOrCoinsIndex]
 	ld c, a
 	ld b, FLAG_TEST
 	predef FlagActionPredef
@@ -69,9 +70,10 @@ HiddenCoins:
 	ret z
 	ld hl, HiddenCoinCoords
 	call FindHiddenItemOrCoinsIndex
+	cp -1 ; No saved flag for this square.
+	ret z
 	ld [wHiddenItemOrCoinsIndex], a
 	ld hl, wObtainedHiddenCoinsFlags
-	ld a, [wHiddenItemOrCoinsIndex]
 	ld c, a
 	ld b, FLAG_TEST
 	predef FlagActionPredef
